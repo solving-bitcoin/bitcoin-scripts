@@ -174,6 +174,7 @@ the source. Read a page together with its comparison page and evidence record.
 
 - [Binohash transaction digest](binohash.md)
 - [Binohash legacy core](binohash-legacy-core.md)
+- [Binohash exact DER-size nonce probe](binohash-der-size-grind.md)
 - [Binohash 2-of-3 subset and Script consumer](binohash-subset-toy.md)
 - [Binohash reduced two-round subset composition](binohash-two-round-subsets.md)
 - [Binohash-style indices with exact HORS authentication](binohash-hors-subset-local.md)
