@@ -83,6 +83,22 @@ For each pair, Core accepts the nonminimal and canonical encodings in
 alternate blocks spending the same prevout at the same height. Their txids
 differ, though both are rejected by default relay policy.
 
+The separate [Appendix B.1 resource profile](../../research/binohash-appendix-b-resources/README.md)
+compiles a single-round locking script with deterministic placeholder data.
+At `n=120,t=8`, it measures
+<!-- metric:binohash_appendix_b_n120_lock -->3950<!-- /metric:binohash_appendix_b_n120_lock -->
+policy-produced bytes and
+<!-- metric:binohash_appendix_b_n120_static_ops -->84<!-- /metric:binohash_appendix_b_n120_static_ops -->
+static non-push opcodes. The conditional Core charge is 93 if
+`OP_CHECKMULTISIG` executes. It builds no unlocking
+script or transaction and remains `unclassified` for execution.
+
+The focused tests cover opcode-boundary deletion, subset-dependent digests,
+the legacy `SIGHASH_SINGLE` bug constant, invalid selections, and invalid input
+indices. The host helper alone remains `unclassified`; the separate funded
+configuration is `differentially-validated` against Core v30.3 and
+`consensus-validated`, but fails default relay policy.
+
 The [six-mode mutation matrix](../../research/binohash-sighash-matrix/README.md)
 checks which transaction-field changes affect the selected digest in a fixed
 host-side template. It also isolates the non-committing out-of-range
