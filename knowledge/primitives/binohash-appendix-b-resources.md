@@ -24,19 +24,17 @@ figures and exclude pinning and a second round.
 
 The embedded nine-byte DER-shaped values are placeholders without ECDSA key
 recovery; the twenty-byte values are not authenticated preimage commitments.
-No unlocking script or witness is built. The static measurement supplies zero
-input and hint items. Appendix B.2 requires `1 + 3t` legacy script-entry
+No unlocking script or witness serialization is built. The static byte
+measurement supplies zero input and hint items. The strict diagnostic supplies
+all `1 + 3t` Appendix B.2 legacy script-entry
 items per round: one puzzle signature, `t` indices, and `2t` auxiliary
 pubkey/preimage hints. This is 16 items with 10 hints for `t=5`, or 25 items
 with 16 hints for `t=8`; all would coexist at entry. They are scriptSig data,
-not SegWit witness items. The report embeds compiler and available-interpreter
-provenance while marking interpreter execution false. The [implementation README](../../research/binohash-appendix-b-resources/README.md)
-defines the cost boundary and Core opcode accounting. The actual
-stack peak, complete transaction weight, consensus verdict, and full
-protocol resource margin remain open under [OP-011](../open-problems.md#op-011--reproduce-binohash).
-
-A focused `n=3,t=2` strict diagnostic executes the corrected prefix with real
-HASH160 openings and checks every terminal stack item after replacing only the
-disabled tapscript `OP_CHECKMULTISIG`; it succeeds at a 15-item peak. This
-locally reproduces the stack route but does not execute legacy ECDSA, classify
-deployment, or measure the larger static configurations dynamically.
+not SegWit witness items. With matching HASH160 openings and the terminal
+`OP_CHECKMULTISIG` replaced by clean-stack checks and drops, strict execution
+measures combined peaks of 38/267/321/329 for `n=10/120/147/151`. The report
+therefore marks interpreter execution true. The [implementation README](../../research/binohash-appendix-b-resources/README.md)
+defines the cost boundary and Core opcode accounting. The diagnostic locally
+reproduces stack selection and cleanup, but does not execute legacy ECDSA,
+classify deployment, serialize unlocking data, or establish a complete
+transaction or full protocol margin under [OP-011](../open-problems.md#op-011--reproduce-binohash).

@@ -8408,8 +8408,8 @@
         "stack-routing",
         "signature-size-constraint"
       ],
-      "security": "Deterministic DER-shaped signatures and static-profile hash values are placeholders. A separate n=3,t=2 diagnostic uses matching HASH160 openings and verifies the exact terminal stack order after replacing the disabled tapscript CHECKMULTISIG. No actual signing, spend, pinning, two-round composition, or collision-security claim is made.",
-      "stack_contract": "Locking-script-only, stack-corrected Appendix B.1 fragment. The printed pre-loop multisig dummy shifts the first selector onto a hash; the generator instead parks t selected signatures on the alt stack, inserts the dummy below them, and restores them. Static measurement supplies zero input/hint items. Appendix B.2 requires 1+3t coexisting legacy script-entry items: one puzzle signature operand, t index data items, and 2t auxiliary hints (t selected pubkeys plus t preimages). These are scriptSig data, not SegWit witness items. Terminal CHECKMULTISIG boolean and clean-stack status are untested.",
+      "security": "Deterministic DER-shaped signatures and static-profile hash values are placeholders. Strict diagnostics use matching HASH160 openings and verify the exact terminal stack order after replacing the disabled tapscript CHECKMULTISIG with clean-stack checks and drops. No actual signing, spend, pinning, two-round composition, or collision-security claim is made.",
+      "stack_contract": "Stack-corrected Appendix B.1 fragment. The printed pre-loop multisig dummy shifts the first selector onto a hash; the generator instead parks t selected signatures on the alt stack, inserts the dummy below them, and restores them. The locking-script-only byte profile supplies zero input/hint items. Each strict diagnostic supplies all 1+3t coexisting Appendix B.2 legacy script-entry items: one puzzle signature operand, t index data items, and 2t auxiliary hints (t selected pubkeys plus t preimages). These are scriptSig data, not SegWit witness items. Measured combined peaks are 38/267/321/329 at n=10/120/147/151. Legacy CHECKMULTISIG execution remains untested.",
       "configurations": [
         {
           "id": "n120-t8-single-round-static",
@@ -8425,8 +8425,10 @@
             "paper_estimated_single_round_bytes": 3964,
             "actual_minus_estimate_bytes": 2,
             "witness_items": 0,
-            "hint_items": 0,
+            "hint_items": 16,
             "static_profile_input_items": 0,
+            "strict_diagnostic_entry_items": 25,
+            "strict_diagnostic_auxiliary_hint_items": 16,
             "required_legacy_entry_items": 25,
             "required_legacy_puzzle_signature_items": 1,
             "required_legacy_index_items": 8,
@@ -8434,11 +8436,11 @@
             "required_legacy_preimage_hint_items": 8,
             "required_legacy_auxiliary_hint_items": 16
           },
-          "includes": "fragment-only: static stack-corrected Appendix B.1 single-round locking script after compile_with_policy; embeds placeholder DER-shaped signatures and hash values, selection and hash-check code, 2t alt-stack operations that insert the multisig dummy below selected signatures, puzzle size check and terminal CHECKMULTISIG; supplies zero input and hint items; required 25 caller items including 16 auxiliary hints are excluded; excludes unlocking data, witness serialization, pinning, second round, transaction and execution",
+          "includes": "fragment-only: static stack-corrected Appendix B.1 single-round locking script after compile_with_policy; embeds placeholder DER-shaped signatures and hash values, selection and hash-check code, 2t alt-stack operations that insert the multisig dummy below selected signatures, puzzle size check and terminal CHECKMULTISIG; byte metric excludes caller pushes; strict diagnostic supplies all 25 caller items including 16 auxiliary hints with matching openings and replaces only CHECKMULTISIG with clean-stack checks and drops; excludes unlocking serialization, pinning, second round, transaction and legacy signature execution",
           "script_bytes": 3966,
           "witness_bytes": null,
           "witness_bytes_max": null,
-          "max_stack_items": null,
+          "max_stack_items": 267,
           "executed_opcodes": null,
           "static_non_push_opcodes": 100,
           "validation_weight": null,
@@ -8454,8 +8456,8 @@
         "The generated layout corrects a structurally failing dummy placement in the printed Appendix B.1 listing and is not a byte-for-byte reproduction",
         "Static locking-script measurement does not establish a valid signature, transaction, or consensus verdict",
         "The Core CHECKMULTISIG pubkey charge is conditional on reaching that opcode and is not an observed trace",
-        "The n=3,t=2 diagnostic replaces CHECKMULTISIG and its 15-item strict peak does not measure the profiled n=10/120/147/151 configurations",
-        "Appendix B.2 caller item/hint counts are analytic; no unlocking serialization, combined stack peak, or full two-round protocol cost is measured"
+        "Strict diagnostics replace CHECKMULTISIG with clean-stack checks and drops, so they do not establish legacy ECDSA execution or a consensus verdict",
+        "All Appendix B.2 caller items and hints coexist in the measured isolated peaks, but unlocking serialization and full two-round protocol cost remain unmeasured"
       ],
       "open_problems": [
         "OP-011"

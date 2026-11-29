@@ -79,8 +79,10 @@ signatures after the loop. At `n=120,t=8` the corrected fragment is 3,966 bytes
 with 100 static non-push opcodes and a conditional 109-opcode Core count if its
 nine-key `OP_CHECKMULTISIG` executes.
 Appendix B.2 requires 25 legacy caller items at `t=8`, including 16
-auxiliary pubkey/preimage hints; the static profile supplies zero. Its data
-are placeholders and no complete spend is built; these are not
+auxiliary pubkey/preimage hints. The strict diagnostic supplies all 25 and
+measures a 267-item combined peak with matching openings, but replaces the
+disabled tapscript `OP_CHECKMULTISIG` with clean-stack checks and drops. Its
+signatures remain placeholders and no complete legacy spend is built; these are not
 two-round protocol costs or a consensus verdict.
 
 The [raw sighash-byte census](../primitives/binohash-sighash-flags.md)

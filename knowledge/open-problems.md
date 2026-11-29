@@ -611,15 +611,15 @@ parks `t` selected signatures on the alt stack, inserts the dummy below them,
 and restores them, adding `2t` opcodes. The printed pre-loop placement instead
 shifts the first selector onto a 20-byte hash and cannot reach the intended
 terminal check.
-Appendix B.2 requires 25 legacy entry items per round, including 16
-auxiliary pubkey/preimage hints, but this static profile supplies none and
-does not measure the dynamic stack peak. A focused `n=3,t=2` diagnostic with
-matching HASH160 openings reaches and verifies the corrected terminal operand
-layout at a 15-item strict peak after replacing the disabled tapscript
-`OP_CHECKMULTISIG`; it does not execute legacy signatures or measure the larger
-profiles. The static-profile values are deterministic placeholder data. The acceptance criterion for
+Appendix B.2 requires 25 legacy entry items per `t=8` round, including 16
+auxiliary pubkey/preimage hints. Strict diagnostics now supply all caller items
+with matching HASH160 openings and measure combined main-plus-alt-stack peaks
+of 38/267/321/329 for `n=10/120/147/151`. They replace the disabled tapscript
+`OP_CHECKMULTISIG` with clean-stack checks and drops, so they do not execute
+legacy signatures or establish a consensus verdict. The static-profile values
+are deterministic placeholder data. The acceptance criterion for
 the remaining resource gap is a complete two-round signed spend with exact
-locking bytes, unlocking serialization, combined stack peak, Core opcode
+locking bytes, unlocking serialization, full composed stack peak, Core opcode
 charge and consensus/policy verdicts.
 
 A separate pinned-Core raw sighash-byte census confirms that all 256 byte

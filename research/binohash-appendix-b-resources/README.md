@@ -32,19 +32,16 @@ The example calls `ScriptCompilation::compile_with_policy()` on the complete
 single-round generated script and counts the resulting serialized instructions.
 All four configurations are below the 32 KiB optimizer cutoff, so their
 reported bytes are the final optimized serialization.
-The report records the compiler and available interpreter identities resolved
-from the `Cargo.lock` embedded in the generator build. The interpreter was
-**not executed** in this static experiment.
-
-A separate focused test executes the exact corrected locking prefix at
-`n=3,t=2` with matching HASH160 openings and deterministic placeholder
-signatures. Because `OP_CHECKMULTISIG` is disabled in the repository's
-tapscript executor, the test replaces only that terminal opcode with assertions
-for the exact `N`, puzzle key, selected pubkeys, `M`, puzzle signature,
-selected signatures, and empty dummy, then clears the residual pool. The strict
-execution succeeds and peaks at 15 combined main-plus-alt-stack items. This is
-local reproduction of the stack route, not legacy signature execution,
-consensus validation, or a stack measurement for the profiled configurations.
+The report records the compiler and interpreter identities resolved from the
+`Cargo.lock` embedded in the generator build. For every profiled configuration,
+the strict diagnostic supplies all `1 + 3t` caller items with matching HASH160
+openings. Because `OP_CHECKMULTISIG` is disabled in the repository's tapscript
+executor, it replaces only that terminal opcode with clean-stack checks and
+drops for the exact `N`, puzzle key, selected pubkeys, `M`, puzzle signature,
+selected signatures, and empty dummy. These executions measure the combined
+main-plus-alt-stack peak while retaining the exact policy-produced locking
+prefix. They reproduce the stack route, not legacy signature execution,
+consensus validation, or a complete spend.
 
 Core's legacy `EvalScript` counts each opcode greater than `OP_16` and adds
 the public-key count when `OP_CHECKMULTISIG` executes. The profile therefore
@@ -61,28 +58,28 @@ script includes the embedded signature and hash pushes, selection and hash
 checks, puzzle-size check, puzzle public key, and terminal
 `OP_CHECKMULTISIG`. It excludes the four pinning signatures, a second round,
 any HORS/Lamport consumer, the unlocking script, funding and spending
-transactions, and witness serialization. The static measurement supplies
-**zero input and zero hint items**. Appendix B.2 separately specifies the
+transactions, and unlocking serialization. The locking-script-only byte
+profile supplies **zero input and zero hint items**. The strict diagnostic
+execution separately supplies Appendix B.2's
 required legacy script-entry shape: one puzzle signature, `t` selected public
 keys, `t` preimages, and `t` indices, or `1 + 3t` items. We classify the
 public keys and preimages as **2t auxiliary hint items**; the signature is a
 verification operand and the indices are selection/digest data. These are
 scriptSig data pushes for a legacy spend, **not SegWit witness items**. All
-`1 + 3t` caller items would coexist at entry to the locking script. The
-generator does not construct those pushes or measure their serialized bytes,
-dynamic stack peak, or execution.
+`1 + 3t` caller items coexist at diagnostic entry. Their serialized scriptSig
+bytes remain unmeasured.
 
-| `n,t` | Required caller items | Puzzle signature | Index data | Pubkey hints | Preimage hints | Total auxiliary hints | Static profile inputs/hints |
+| `n,t` | Diagnostic entry items | Puzzle signature | Index data | Pubkey hints | Preimage hints | Total auxiliary hints | Strict combined peak |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `10,5` | 16 | 1 | 5 | 5 | 5 | 10 | 0 / 0 |
-| `120,8` | 25 | 1 | 8 | 8 | 8 | 16 | 0 / 0 |
-| `147,8` | 25 | 1 | 8 | 8 | 8 | 16 | 0 / 0 |
-| `151,8` | 25 | 1 | 8 | 8 | 8 | 16 | 0 / 0 |
+| `10,5` | 16 | 1 | 5 | 5 | 5 | 10 | 38 |
+| `120,8` | 25 | 1 | 8 | 8 | 8 | 16 | 267 |
+| `147,8` | 25 | 1 | 8 | 8 | 8 | 16 | 321 |
+| `151,8` | 25 | 1 | 8 | 8 | 8 | 16 | 329 |
 
-The embedded signature/hash pools and script temporaries also occupy the
-combined main-plus-alt stack. The caller count alone cannot establish a
-margin under Bitcoin's 1,000-item limit, especially for repeated rounds or
-surrounding protocol state.
+The peaks include the embedded signature/hash pools, every caller item, and
+script temporaries on both stacks. Each isolated corrected round remains below
+Bitcoin's 1,000-item limit. Repeated rounds and surrounding protocol state need
+their own combined execution; the isolated peaks are not compositional bounds.
 
 | `n,t` | Final policy bytes | Paper one-round estimate | Byte delta | Static non-push opcodes | Core charge if multisig executes | P2SH redeem limit |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |

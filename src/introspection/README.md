@@ -95,8 +95,11 @@ static non-push opcodes. The conditional Core charge is 109 if
 `OP_CHECKMULTISIG` executes. It builds no unlocking
 script or transaction and remains `unclassified` for execution.
 Appendix B.2 requires 25 coexisting legacy script-entry data items at
-`t=8`, including 16 auxiliary pubkey/preimage hints. The static measurement
-supplies zero input or hint items and does not measure the dynamic stack peak.
+`t=8`, including 16 auxiliary pubkey/preimage hints. The strict diagnostic
+supplies all 25 items with matching openings and measures a 267-item combined
+main-plus-alt-stack peak after replacing only the disabled tapscript
+`OP_CHECKMULTISIG` with clean-stack checks and drops. Execution remains
+`unclassified`; no legacy signature or complete spend is validated.
 
 The focused tests cover opcode-boundary deletion, subset-dependent digests,
 the legacy `SIGHASH_SINGLE` bug constant, invalid selections, and invalid input

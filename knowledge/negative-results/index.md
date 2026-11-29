@@ -1888,10 +1888,12 @@ The static resource profile corrects this by parking the selected signatures
 on the alt stack, inserting the dummy below them, and restoring them. That
 correction establishes a coherent generated layout, not execution of the
 terminal signature check or validation of the full protocol.
-A focused `n=3,t=2` diagnostic does execute the corrected prefix with matching
-HASH160 openings and verifies the exact terminal operand order after replacing
-only `OP_CHECKMULTISIG`; that narrower result does not cure the missing legacy
-signature, transaction, or two-round protocol evidence.
+Strict diagnostics now execute every profiled corrected prefix with matching
+HASH160 openings, all `1+3t` caller items and all `2t` auxiliary hints. They
+verify the exact terminal operand order and measure combined peaks of
+38/267/321/329 at `n=10/120/147/151` after replacing only `OP_CHECKMULTISIG`
+with clean-stack checks and drops. Those narrower results do not cure the
+missing legacy signature, transaction, or two-round protocol evidence.
 
 A separate nine-byte `SIGHASH_SINGLE` anchor validates the constant-digest
 boundary under Core, but that digest commits to no transaction field.
