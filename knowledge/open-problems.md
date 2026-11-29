@@ -599,7 +599,10 @@ full script and actual grind distribution before drawing protocol conclusions.
 An [Appendix B.1 static profile](../research/binohash-appendix-b-resources/README.md)
 now measures policy-produced single-round locking scripts: 3,950 bytes for
 `n=120,t=8` and a conditional 93-opcode Core charge if its multisig executes.
-The values are deterministic placeholder data. The acceptance criterion for
+Appendix B.2 requires 25 legacy entry items per round, including 16
+auxiliary pubkey/preimage hints, but this static profile supplies none and
+does not measure the dynamic stack peak. The values are deterministic
+placeholder data. The acceptance criterion for
 the remaining resource gap is a complete two-round signed spend with exact
 locking bytes, unlocking serialization, combined stack peak, Core opcode
 charge and consensus/policy verdicts.
