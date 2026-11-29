@@ -28,9 +28,20 @@ signed spends enter blocks. Do not model Binohash
 with the default tapscript executor: its legacy signature context and
 transaction template are essential semantics. Full reproduction still needs
 grinding parameters, mutation constraints, Script extraction, and full costs.
+The [reduced four-mode pinning fixture](../../research/binohash-four-mode-pinning/README.md)
+adds one funded bare-script transaction with four sequential signature-size
+checks and confirms their field-dependency order under Core consensus. Its
+71-byte predicates cost only a few deterministic trials and provide no
+security-scale pinning bound. Default relay policy rejects the bare input.
 If a consumer uses the HORS-like helper to authenticate extracted indices,
 its upper-clamped openings do not bind the raw index sequence; see
 [NR-110](../negative-results/index.md#nr-110-clamped-hors-openings-do-not-bind-raw-binohash-indices).
+The separate exact-index HORS fragment locally checks canonical, in-range,
+strictly increasing openings but has not been connected to the funded
+Binohash toy or validated in a Core spend.
+An additional [local 2-of-3 consumer](../primitives/binohash-hors-subset-local.md)
+now routes one exact-HORS-checked index pair into `OP_ROLL` selection. It uses
+numeric pool tags, so the funded legacy ECDSA connection remains open.
 See `introspection/binohash` and `OP-011`.
 
 A separate [2-of-3 toy subset](../primitives/binohash-subset-toy.md) now
@@ -42,11 +53,29 @@ for each. The preimages are public, and the
 fixture has no transaction pinning, two-round grind, or meaningful security
 parameter. Default policy still rejects both consensus-valid spends.
 
+The [signed six-mode matrix](../primitives/binohash-signed-sighash-matrix.md)
+checks the host field-commitment predictions with funded ordinary P2SH
+signatures and pinned Core verdicts. It omits embedded-signature deletion,
+grinding, and pinning, so it is a boundary check rather than a protocol proof.
+
+The [reduced two-round fixture](../primitives/binohash-two-round-subsets.md)
+executes two independent one-of-two signature-pool selections and puzzle
+checks in one funded legacy spend. Core accepts the valid combination and
+rejects selector flips. The selectors are consumed, so this does not yet
+expose an authenticated Script-readable digest or reproduce security-scale
+two-round grinding. Default policy rejects the valid spend.
+
 The [raw sighash-byte census](../primitives/binohash-sighash-flags.md)
 confirms that 256 byte values can be signed under legacy consensus while
 default relay policy accepts only six canonical values. This is an input to
 grinding-space analysis, not a measurement of independent nonce entropy or a
 full transaction-introspection protocol.
+
+The [pinning-skip regression](../primitives/binohash-single-bug-pinning-skip.md)
+shows that nine individual/combined field mutations retain the same embedded
+signature while the selected output is absent; two Core controls reject after
+that boundary is crossed. It therefore supplies an adversarial check for any
+pinning argument that relies on this signature to bind transaction fields.
 
 The [nine-byte SIGHASH_SINGLE anchor](../primitives/binohash-single-anchor.md)
 confirms under pinned Core that a hardcoded legacy signature can use the

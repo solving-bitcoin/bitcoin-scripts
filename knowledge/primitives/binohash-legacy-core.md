@@ -9,7 +9,9 @@ legacy signature-hash algorithm.
 
 The helper accepts a transaction, input index, raw `scriptCode`, candidate
 dummy-signature byte vectors, selected candidate indices, and a raw legacy
-sighash type. It returns the 32-byte legacy digest. Deletion is performed only
+sighash type. It returns the 32-byte legacy digest. The public `u32` flag
+argument is limited to `0x00..=0xff`, the single byte carried by a legacy ECDSA
+signature; larger values return `InvalidHashType`. Deletion is performed only
 at opcode boundaries, matching the legacy signature-hash construction model.
 
 The host helper stops before the probabilistic parts of the published
@@ -21,9 +23,17 @@ to a Script consumer.
 ## Evidence
 
 Evidence is `locally-reproduced` for the deterministic core. Focused tests
-cover opcode-boundary deletion versus embedded bytes, subset-dependent digest
-changes, invalid selection/input errors, and the out-of-range-input
-`SIGHASH_SINGLE` digest constant. The external
+cover canonical direct and PUSHDATA deletion at opcode boundaries, repeated
+pushes, embedded bytes, non-minimal push encodings, parser termination at a
+malformed trailing payload or incomplete length header, subset-dependent digest
+changes, invalid selection/input errors, the out-of-range-input
+`SIGHASH_SINGLE` digest constant, and rejection of high-byte sighash types.
+The malformed cases are source-parity coverage for the host helper, not
+consensus-valid Script evidence. The behavior is pinned to Bitcoin Core v30.3
+source commit `49faec4f87f5cd19c88db01a82e5c68b087c8227`. PUSHDATA boundary cases
+use arbitrary vectors and do not classify oversized vectors as valid signatures.
+The [high-byte boundary](../negative-results/index.md#nr-111-high-byte-legacy-sighash-types-are-host-only-digests)
+distinguishes raw host hashes from signature-selectable flags. The external
 [`binohash-experiments`](https://github.com/aaron-recompile/binohash-experiments)
 suite also passes its eight covered Python tests with `PYTHONPATH=src` and
 `python-bitcoinlib`.
@@ -34,6 +44,23 @@ two-output host-side template. It separates the `ALL`, `NONE`, `SINGLE`, and
 `ANYONECANPAY` commitment boundaries and reproduces the non-committing
 out-of-range `SIGHASH_SINGLE` digest. Its evidence is `locally-reproduced` and
 its execution class is `unclassified`; it does not execute a signed spend.
+
+The [four-mode pinning fixture](../../research/binohash-four-mode-pinning/README.md)
+combines four canonical legacy sighash modes in one funded bare-script spend.
+Deterministic 71-byte signatures are found in 6, 3, 2, and 1 trials by changing
+fields in the paper's dependency order. Six single-field mutations separate
+committed from omitted fields in local digests and all fail pinned Core
+consensus at the selected input. The valid spend enters a block but is rejected
+by default relay policy as `bad-txns-nonstandard-inputs`. Four truncated-signature
+controls also fail Core at the explicit size predicate. This result is
+`differentially-validated` and `consensus-validated` for the reduced fixture;
+it does not establish the two-round grind or full Binohash security.
+
+The [signed six-mode matrix](../../research/binohash-signed-sighash-matrix/README.md)
+adds funded two-input P2SH signatures and pinned Core verdicts for those eight
+field boundaries. It exercises ordinary `OP_CHECKSIG` transaction commitments
+without embedded-signature deletion; its result does not strengthen the
+Binohash pinning or grinding claim.
 
 The [10-choose-5 host probe](../../research/binohash-ten-choose-five/README.md)
 enumerates all 252 ascending subsets in one fixed template and finds distinct

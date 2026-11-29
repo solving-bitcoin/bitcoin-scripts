@@ -9,11 +9,16 @@ default relay acceptance.
 | Binohash transaction digest | Full two-round signature grinding, transaction mutation, and Script extraction | reported | unclassified | No complete local reproduction or Core regtest |
 | Binohash legacy core | Opcode-boundary `FindAndDelete` plus legacy sighash | locally-reproduced | unclassified | No grinding, complete spend, or Script consumer |
 | Binohash six-mode mutation matrix | Eight field mutations per canonical legacy sighash mode on a fixed host template | locally-reproduced | unclassified | No signed spends or Core validation; out-of-range SINGLE is non-committing |
+| Binohash four-mode pinning fixture | Four ordered exact-size signatures in one funded bare-legacy spend, with six field-mutation controls | differentially-validated | consensus-validated | Low-work 71-byte predicates; default policy rejects bare input; no two-round grind or Script-readable digest |
+| Binohash signed six-mode field matrix | Six signed P2SH baselines and 48 field mutations against pinned Core | differentially-validated | policy-validated | Baselines policy accepted and mined; changed-digest variants consensus rejected; no embedded signature or pinning puzzle |
 | Binohash 10-choose-5 host probe | All 252 ascending subsets over one fixed template | locally-reproduced | unclassified | Dummy deletion targets; order/duplicate aliases need Script-side canonicalization |
 | Binohash two-choice fixture | Two signed P2SH spends with selected embedded signatures and a wrong-selection control | differentially-validated | consensus-validated | Default policy rejects `CONST_SCRIPTCODE`; no grinding or Script consumer |
-| Binohash 2-of-3 toy subset | `OP_ROLL` chooses two embedded signatures; size filter and selected-index preimage check | differentially-validated | consensus-validated | Toy nonce space, public preimages, no pinning/two-round grind; default policy rejects `CONST_SCRIPTCODE` |
+| Binohash 2-of-3 toy subset | `OP_ROLL` chooses two embedded signatures; size filter, selected-index preimage check, and alternate scriptSig push encoding | differentially-validated | consensus-validated | Same signature stack can have distinct valid txids; toy nonce space, public preimages, no pinning/two-round grind; default policy rejects `CONST_SCRIPTCODE` |
+| Binohash reduced two-round subsets | Two separate one-of-two embedded-signature pools and puzzle checks in one funded P2SH spend | differentially-validated | consensus-validated | Low-work 71-byte checks, selectors consumed, no pinning or authenticated digest extraction; default policy rejects `CONST_SCRIPTCODE` |
+| Binohash exact-HORS subset consumer | One HORS opening supplies both authenticated 2-of-3 indices and `OP_ROLL` tag selection | locally-reproduced | unclassified | Local tapscript toy with numeric tags, not legacy ECDSA or a Core spend |
 | Binohash raw flag census | 256 disjoint signed P2SH spends plus fixed-template host digests | differentially-validated | consensus-validated | Only six canonical flags pass default policy; no subset grind or security bound |
 | Binohash nine-byte SINGLE anchor | Hardcoded minimal DER signature verifies only under out-of-range `SIGHASH_SINGLE` in a funded P2SH spend | differentially-validated | consensus-validated | The bug digest commits to no transaction fields; default policy rejects `CONST_SCRIPTCODE` |
+| Binohash SINGLE pinning-skip regression | Nine field mutations retain the fixed bug digest and two boundary controls fail in Core | differentially-validated | consensus-validated | Valid spends are policy-rejected under `CONST_SCRIPTCODE`; no full pinning protocol |
 | Binohash CODESEPARATOR fixture | Executed/dead separator boundaries plus before/after-boundary `FindAndDelete` in two funded P2SH spends | differentially-validated | consensus-validated | Default policy rejects executed legacy `OP_CODESEPARATOR`; no grinding or full protocol |
 
 The host-side core has no script, witness, stack, or validation-weight metric.
@@ -23,12 +28,22 @@ of 1,744/1,740 WU; it has zero witness/hint items and no measured stack peak.
 The 2-of-3 toy has a 23-byte P2SH locking scriptPubKey, a 493-byte redeemScript,
 and two 2,908-WU complete spends, also with zero witness/hint items and no measured
 stack peak. The 71-byte size filter is a toy condition, not a work estimate.
+The signed six-mode matrix uses a 23-byte P2SH locking scriptPubKey, a
+35-byte selected redeemScript, and complete spend weights of 1,152–1,156 WU.
+It has zero witness/hint items and no measured stack peak.
+The separate exact-HORS subset consumer is a 153-byte local tapscript
+predicate with a 38-byte serialized four-item data witness, zero hints, a
+12-item combined stack peak, and 68 static non-push opcodes. These fragment
+costs do not include a transaction or ECDSA signatures and are not comparable
+to the complete P2SH spend weight.
 The raw-flag census uses a 23-byte P2SH locking scriptPubKey, a 35-byte
 redeemScript, and complete spend weights of 804–812 WU. It has zero
 witness/hint items and no measured stack peak. Its six canonical flag rows
 are additionally `policy-validated` for the pinned node options.
 The nine-byte anchor has a 23-byte P2SH scriptPubKey, a 45-byte redeemScript,
 and a 732-WU complete valid spend, also with zero witness/hint items.
+The pinning-skip regression uses the same 23-byte P2SH lock and 45-byte
+redeemScript in nine complete 688–732-WU spends, with zero witness/hint items.
 The CODESEPARATOR fixture has a 23-byte P2SH scriptPubKey, a 229-byte
 redeemScript and two 1,780-WU complete transactions. It also has zero
 witness/hint items and no measured stack peak.

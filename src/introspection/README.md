@@ -1,24 +1,72 @@
 # Legacy transaction introspection
 
 This module contains host-side research helpers for transaction-dependent
-legacy Script behavior. They are not tapscript fragments and must not be
+legacy Script behavior and a separate local tapscript composition fixture.
+The legacy sighash helpers are not tapscript fragments and must not be
 executed with the repository's default tapscript-only assumptions.
 
 ## Binohash core
 
-`binohash::find_and_delete` removes selected serialized signature pushes only
-when they occur at Script opcode boundaries. `binohash::binohash_digest` then
-passes the mutated `scriptCode` to rust-bitcoin's legacy sighash implementation.
-This reproduces the deterministic mutation boundary used by a Binohash-style
-subset grind. A separate [funded Core fixture](../../research/binohash-legacy-core/README.md)
+`binohash::find_and_delete` removes canonical serialized signature pushes only
+when they occur at parsed Script opcode boundaries. It removes repeated exact
+pushes, but leaves non-minimal encodings and matching bytes inside another
+push's payload untouched. This matches Bitcoin Core v30.3 commit
+`49faec4f87f5cd19c88db01a82e5c68b087c8227`; truncated payload and
+incomplete `PUSHDATA2`/`PUSHDATA4` length-header tests check parser parity
+only and are not consensus-valid Script evidence.
+`binohash::binohash_digest` then passes the mutated `scriptCode` to
+rust-bitcoin's legacy sighash implementation. This reproduces the deterministic
+mutation boundary used by a Binohash-style subset grind. A separate
+[funded Core fixture](../../research/binohash-legacy-core/README.md)
 constructs fixed ECDSA signatures and executes two complete P2SH spends. The
 proof-of-work search and digest extraction into Script remain outside this
 helper.
+
+The focused tests cover canonical direct/`PUSHDATA1`/`PUSHDATA2` deletion,
+embedded and non-minimal encodings, malformed parser termination,
+subset-dependent digests, the legacy `SIGHASH_SINGLE` bug constant, invalid
+selections, invalid input indices, and out-of-byte-range sighash flags. The host helper alone remains
+`unclassified`; the separate funded configuration is
+`differentially-validated` against Core v30.3 and `consensus-validated`, but
+fails default relay policy. The PUSHDATA boundary tests use arbitrary byte
+vectors to exercise the public host helper; they do not claim that vectors
+larger than Bitcoin's DER-signature bound are valid signatures.
+
+The public digest API accepts a `u32` for compatibility but rejects values
+above `0xff`: a legacy ECDSA signature appends one sighash byte. The focused
+boundary test shows that rust-bitcoin's raw `0x00` and `0x100` digests differ
+for one fixed template, although `0x100` cannot be selected by such a
+signature. See [NR-111](../../knowledge/negative-results/index.md#nr-111-high-byte-legacy-sighash-types-are-host-only-digests).
 
 The [2-of-3 subset fixture](../../research/binohash-subset/README.md) separately
 uses `OP_ROLL` to choose two embedded signatures and consumes their canonical
 indices in a later Script predicate. Its public preimages and small size
 filter demonstrate execution only; the full protocol remains open.
+
+The [reduced two-round fixture](../../research/binohash-two-round-subsets/README.md)
+executes two separate one-of-two embedded-signature selections in one funded
+legacy P2SH spend. Its selected indices are `[0,1]` across the rounds. Core
+mines the valid spend, rejects either flipped selector and a valid wrong-size
+signature, while default policy rejects the valid spend under `CONST_SCRIPTCODE`.
+
+| P2SH scriptPubKey | RedeemScript | Complete spend | Easy scriptSig | Selected scriptSig | Witness items | Hint items |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| <!-- metric:binohash_two_round_lock -->23<!-- /metric:binohash_two_round_lock --> bytes | <!-- metric:binohash_two_round_redeem -->454<!-- /metric:binohash_two_round_redeem --> bytes | <!-- metric:binohash_two_round_weight -->2976<!-- /metric:binohash_two_round_weight --> WU | <!-- metric:binohash_two_round_easy_sig -->2<!-- /metric:binohash_two_round_easy_sig --> bytes | <!-- metric:binohash_two_round_main_sig -->605<!-- /metric:binohash_two_round_main_sig --> bytes | 0 | 0 |
+
+The [exact-HORS 2-of-3 consumer](../../research/binohash-hors-subset/README.md)
+uses one opening's checked index pair for both HORS authentication and
+`OP_ROLL` selection of three toy numeric tags. All three canonical pairs pass
+strict local tapscript execution; malformed openings fail. It has no second
+witness selector, ECDSA check, legacy sighash, or Core verdict. The full
+policy-produced script is 153 bytes, the four-item serialized witness is 38
+bytes, the combined stack peak is 12, and the static non-push opcode count is
+68; there are zero hint items.
+
+| Same `[0,2]` opening | Final script | Serialized data witness | Combined stack peak | Static non-push opcodes |
+| --- | ---: | ---: | ---: | ---: |
+| Clamped HORS alone | <!-- metric:binohash_hors_clamped_script -->89<!-- /metric:binohash_hors_clamped_script --> bytes | 38 bytes | <!-- metric:binohash_hors_clamped_stack -->9<!-- /metric:binohash_hors_clamped_stack --> items | <!-- metric:binohash_hors_clamped_static_ops -->19<!-- /metric:binohash_hors_clamped_static_ops --> |
+| Exact HORS alone | <!-- metric:binohash_hors_exact_script -->110<!-- /metric:binohash_hors_exact_script --> bytes | 38 bytes | <!-- metric:binohash_hors_exact_stack -->10<!-- /metric:binohash_hors_exact_stack --> items | <!-- metric:binohash_hors_exact_static_ops -->35<!-- /metric:binohash_hors_exact_static_ops --> |
+| Exact HORS plus selection consumer | <!-- metric:binohash_hors_subset_script -->153<!-- /metric:binohash_hors_subset_script --> bytes | <!-- metric:binohash_hors_subset_witness -->38<!-- /metric:binohash_hors_subset_witness --> bytes | <!-- metric:binohash_hors_subset_stack -->12<!-- /metric:binohash_hors_subset_stack --> items | <!-- metric:binohash_hors_subset_static_ops -->68<!-- /metric:binohash_hors_subset_static_ops --> |
 
 The checked Core report fixes its complete-transaction measurement boundary:
 
@@ -26,20 +74,42 @@ The checked Core report fixes its complete-transaction measurement boundary:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `[0,1]` | <!-- metric:binohash_subset_lock -->23<!-- /metric:binohash_subset_lock --> bytes | <!-- metric:binohash_subset_redeem -->493<!-- /metric:binohash_subset_redeem --> bytes | <!-- metric:binohash_subset_first_weight -->2908<!-- /metric:binohash_subset_first_weight --> WU | <!-- metric:binohash_subset_first_easy_sig -->2<!-- /metric:binohash_subset_first_easy_sig --> bytes | <!-- metric:binohash_subset_first_main_sig -->588<!-- /metric:binohash_subset_first_main_sig --> bytes | 0 |
 | `[0,2]` | 23 bytes | 493 bytes | <!-- metric:binohash_subset_second_weight -->2908<!-- /metric:binohash_subset_second_weight --> WU | <!-- metric:binohash_subset_second_easy_sig -->2<!-- /metric:binohash_subset_second_easy_sig --> bytes | <!-- metric:binohash_subset_second_main_sig -->588<!-- /metric:binohash_subset_second_main_sig --> bytes | 0 |
+| `[0,1]` nonminimal puzzle push | 23 bytes | 493 bytes | <!-- metric:binohash_subset_first_nonminimal_weight -->2912<!-- /metric:binohash_subset_first_nonminimal_weight --> WU | 2 bytes | <!-- metric:binohash_subset_first_nonminimal_main_sig -->589<!-- /metric:binohash_subset_first_nonminimal_main_sig --> bytes | 0 |
+| `[0,2]` nonminimal puzzle push | 23 bytes | 493 bytes | <!-- metric:binohash_subset_second_nonminimal_weight -->2912<!-- /metric:binohash_subset_second_nonminimal_weight --> WU | 2 bytes | <!-- metric:binohash_subset_second_nonminimal_main_sig -->589<!-- /metric:binohash_subset_second_nonminimal_main_sig --> bytes | 0 |
 
 There are six scriptSig data pushes and zero witness items. The report does
 not measure a combined stack peak or executed opcode count.
-
-The focused tests cover opcode-boundary deletion, subset-dependent digests,
-the legacy `SIGHASH_SINGLE` bug constant, invalid selections, and invalid input
-indices. The host helper alone remains `unclassified`; the separate funded
-configuration is `differentially-validated` against Core v30.3 and
-`consensus-validated`, but fails default relay policy.
+For each pair, Core accepts the nonminimal and canonical encodings in
+alternate blocks spending the same prevout at the same height. Their txids
+differ, though both are rejected by default relay policy.
 
 The [six-mode mutation matrix](../../research/binohash-sighash-matrix/README.md)
 checks which transaction-field changes affect the selected digest in a fixed
 host-side template. It also isolates the non-committing out-of-range
 `SIGHASH_SINGLE` case; this result alone remains `unclassified` for execution.
+
+The [reduced four-mode pinning fixture](../../research/binohash-four-mode-pinning/README.md)
+adds a complete funded bare-script spend with four ordered checks and six
+field-mutation controls. Pinned Core accepts the signed spend and rejects all
+six altered spends; default relay policy rejects the bare input. Its 71-byte
+size predicates are low-work execution probes, not a security bound.
+
+| Bare locking script | Complete spend | Selected scriptSig | Witness items | Hint items |
+| ---: | ---: | ---: | ---: | ---: |
+| <!-- metric:binohash_four_mode_lock -->159<!-- /metric:binohash_four_mode_lock --> bytes | <!-- metric:binohash_four_mode_weight -->1756<!-- /metric:binohash_four_mode_weight --> WU | <!-- metric:binohash_four_mode_scriptsig -->288<!-- /metric:binohash_four_mode_scriptsig --> bytes | 0 | 0 |
+
+The [signed six-mode matrix](../../research/binohash-signed-sighash-matrix/README.md)
+checks the same eight field boundaries in funded two-input P2SH transactions
+against pinned Core. It uses ordinary `OP_CHECKSIG` signatures and calls the
+Binohash digest helper without selected FindAndDelete candidates. The six
+baselines and changed-digest rejections have direct block verdicts;
+unchanged-digest variants have default-policy acceptance verdicts.
+
+The selected P2SH scriptPubKey is <!-- metric:binohash_signed_matrix_lock -->23<!-- /metric:binohash_signed_matrix_lock -->
+bytes and its redeemScript is 35 bytes in scriptSig. The complete `ALL`
+baseline weighs 1,152 WU; the `ANYONECANPAY|NONE` baseline weighs 1,156 WU.
+Both have zero witness and hint items. The separate funding transaction is
+excluded.
 
 The [raw sighash-byte census](../../research/binohash-sighash-flags/README.md)
 independently signs all 256 flag values in P2SH spends. Its canonical `01`
@@ -60,8 +130,8 @@ not execute ECDSA or Core consensus.
 
 The [nine-byte SINGLE anchor](../../research/binohash-single-anchor/README.md)
 is another raw legacy P2SH fixture. A recovered public key verifies an
-embedded minimum-size ECDSA signature only when input index 1 exceeds the
-one-output count. Pinned Core accepts that spend and rejects adding an output
+embedded minimum-size ECDSA signature when input index 1 is outside the
+one-output range. Pinned Core accepts that spend and rejects adding an output
 or moving the anchor to input index 0. Its checked complete-transaction
 boundary is:
 
@@ -72,6 +142,22 @@ boundary is:
 Combined stack peak and executed opcode count were not measured. The valid
 spend is consensus-valid but fails default relay policy under
 `CONST_SCRIPTCODE`.
+
+The [SINGLE pinning-skip regression](../../research/binohash-single-bug-pinning-skip/README.md)
+keeps that same embedded signature valid across version, locktime, input,
+sequence, and output mutations while input index 1 is outside the one-output range.
+Pinned Core mines nine disjoint variants and rejects the two controls that
+make the selected output exist. This is a consensus boundary result; default
+relay policy still rejects the valid spends.
+
+| P2SH scriptPubKey | RedeemScript | Anchor scriptSig | Complete spend range | Witness items | Hint items |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| <!-- metric:binohash_pinning_skip_lock -->23<!-- /metric:binohash_pinning_skip_lock --> bytes | <!-- metric:binohash_pinning_skip_redeem -->45<!-- /metric:binohash_pinning_skip_redeem --> bytes | <!-- metric:binohash_pinning_skip_scriptsig -->46<!-- /metric:binohash_pinning_skip_scriptsig --> bytes | <!-- metric:binohash_pinning_skip_weight_min -->688<!-- /metric:binohash_pinning_skip_weight_min -->–<!-- metric:binohash_pinning_skip_weight_max -->732<!-- /metric:binohash_pinning_skip_weight_max --> WU | 0 | 0 |
+
+These complete legacy transactions include the other 2-byte scriptSig and
+exclude the separate funding transaction. The output-script and combined
+mutations weigh 688 WU; the other seven variants weigh 732 WU. Combined stack
+peak and executed opcode count remain unmeasured.
 
 The separate [CODESEPARATOR fixture](../../research/binohash-codesep/README.md)
 requires its caller to identify the suffix after the last executed separator

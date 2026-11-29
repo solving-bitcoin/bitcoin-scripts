@@ -45,6 +45,7 @@ the source. Read a page together with its comparison page and evidence record.
 - [Exact wide ScriptNum sum](wide-scriptnum-sum.md)
 - [Checked factoradic (Lehmer code) decoding](factoradic-u4.md)
 - [Checked negabinary decoding](negabinary-decoder.md)
+- [Canonical Zeckendorf decoding](zeckendorf.md)
 - [Fixed-width u4 lexicographic comparison](u4-lexicographic.md)
 - [Checked u4 cyclic lag-equality mask](u4-cyclic-equality.md)
 - [Opaque lag-match count](opaque-lag-count.md)
@@ -174,8 +175,12 @@ the source. Read a page together with its comparison page and evidence record.
 - [Binohash transaction digest](binohash.md)
 - [Binohash legacy core](binohash-legacy-core.md)
 - [Binohash 2-of-3 subset and Script consumer](binohash-subset-toy.md)
+- [Binohash reduced two-round subset composition](binohash-two-round-subsets.md)
+- [Binohash-style indices with exact HORS authentication](binohash-hors-subset-local.md)
 - [Binohash raw sighash-byte census](binohash-sighash-flags.md)
+- [Binohash signed six-mode field matrix](binohash-signed-sighash-matrix.md)
 - [Binohash nine-byte SIGHASH_SINGLE anchor](binohash-single-anchor.md)
+- [Binohash SIGHASH_SINGLE pinning-skip regression](binohash-single-bug-pinning-skip.md)
 - [Binohash legacy CODESEPARATOR and FindAndDelete fixture](binohash-codesep-core.md)
 
 ## Opaque pair relations

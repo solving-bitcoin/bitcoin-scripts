@@ -415,15 +415,21 @@ script-size/witness-size and raw-chain-length tradeoffs. Durable crash-safe and
 distributed one-time state, concrete multi-target bounds, raw ScriptNum
 canonicality, and complete state-transport transaction costs remain open.
 
-The current HORS-like helper upper-clamps witness indices, so its successful
+The original HORS-like helper upper-clamps witness indices, so its successful
 openings do not bind the raw index sequence ([NR-110](negative-results/index.md#nr-110-clamped-hors-openings-do-not-bind-raw-binohash-indices)).
-For an exact-index consumer, implement a distinct verifier while preserving
-the clamped API. **Acceptance criterion:** canonical in-range openings pass;
-out-of-range, negative, nonminimal ScriptNum, and wrong-preimage openings fail
-in strict local tests and an independently pinned Bitcoin Core spend; repeated
-and reordered index semantics are specified; and script bytes, serialized
-witness bytes, combined stack peak, and executed opcode costs are compared
-against the clamped helper under the same execution boundary.
+A distinct exact-index API now requires canonical in-range and strictly
+increasing openings; focused local tests reject out-of-range, negative,
+nonminimal ScriptNum, duplicate, reordered, and wrong-preimage controls.
+The clamped API remains available. **Remaining acceptance criterion:** validate
+the exact variant in an independently pinned Bitcoin Core spend, compare
+complete transaction costs, and connect it to authenticated Binohash index
+consumption in a funded legacy signature spend. The local script, serialized
+witness, combined stack peak, and static non-push opcode comparison is
+recorded in the HORS implementation README.
+At toy `n=3,t=2` scale, a separate local fixture now routes one exact-HORS
+opening's indices into `OP_ROLL` pool-tag selection without a second witness
+selector. Its tags are not ECDSA signatures, so funded Core and full-protocol
+integration remain open.
 
 Compatible follow-up improvements add an exact verifier that carries the
 residual digit and a staged Horner checksum. Exhaustive chain-digit tests
@@ -544,10 +550,43 @@ relay policy rejects the valid spends under `CONST_SCRIPTCODE`. A second toy
 fixture now checks 2-of-3 `OP_ROLL` selection, a signature-size condition, and
 an index-selected preimage predicate against pinned Core, including malformed
 controls. A host-side six-mode matrix identifies which transaction-field
-mutations change each canonical legacy sighash in one fixed template, but it
-has no signed-spend or Core verdict. The full protocol remains open because
-transaction pinning, two-round grinding, authenticated Script extraction, and
-complete protocol costs are not reproduced.
+mutations change each canonical legacy sighash in one fixed template. The
+[signed six-mode matrix](../research/binohash-signed-sighash-matrix/README.md)
+now compares eight mutations per mode against pinned Core: all six baselines
+are policy accepted and mined, 34 changed-digest variants are consensus
+rejected, and 14 unchanged-digest variants are policy accepted. Those ordinary
+P2SH signature checks do not embed signatures for `FindAndDelete` or establish
+transaction pinning. A separate funded bare-legacy fixture now
+combines four ordered signature-size checks (`82`, `02`, `81`, `01`) in one
+Core-validated spend. It verifies mutation dependencies with cheap 71-byte
+predicates; it does not impose the paper's security-scale pinning work. The
+full protocol remains open because two-round grinding, authenticated Script
+extraction, and complete protocol costs are not reproduced. A stronger
+pinning result must reproduce the paper's work target and show the committed
+template cannot be changed without that work under the stated threat model.
+
+The [SINGLE pinning-skip regression](../research/binohash-single-bug-pinning-skip/README.md)
+confirms nine funded field-mutation variants with the same embedded signature
+while input index 1 is outside the one-output range. Two controls that restore
+an existing selected output fail Core consensus. This counterexample requires
+a full protocol to bind those fields with another authenticated predicate or
+ensure the selected output exists; it does not establish pinning security.
+
+The same 2-of-3 fixture now accepts two scriptSig encodings of the identical
+signature stack in alternate Core blocks at the same height, with distinct
+txids. A full protocol must specify and test whether its pinning or downstream
+consumer binds the scriptSig serialization it relies on. The acceptance
+criterion is a funded full-protocol Core fixture in which every allowed
+scriptSig encoding has an explicitly checked transaction identity and
+consumer outcome.
+
+A [reduced two-round fixture](../research/binohash-two-round-subsets/README.md)
+now executes two independent one-of-two embedded-signature pool selections
+and puzzle checks in one funded P2SH spend. It establishes the sequential
+legacy Script mechanics under Core consensus, including two selector-flip
+failures, but uses tiny pools and cheap size checks. The selected indices are
+consumed, so no authenticated Script-readable Binohash emerges. The full
+two-round grind, pinning security, and complete protocol costs remain open.
 
 The [8-of-n planning report](../research/binohash-parameters/README.md)
 establishes `C(120,8)=840,261,910,995` and finds that `n=147` first reaches
@@ -562,6 +601,10 @@ values admit signed legacy P2SH spends, but only six canonical bytes pass
 default `STRICTENC` policy. A fixed host template yields 256 distinct digests;
 this does not establish independent or usable entropy after the full
 Binohash script, pinning and grinding constraints are imposed.
+The host digest helper now rejects `u32` sighash types above `0xff` because
+the ECDSA signature carries only one flag byte. The raw host library does
+produce a distinct `0x100` digest in one fixed template, but that value is
+outside the signed-spend domain ([NR-111](negative-results/index.md#nr-111-high-byte-legacy-sighash-types-are-host-only-digests)).
 
 A host-only 10-choose-5 enumeration now finds distinct digests for all 252
 ascending subsets of one fixed template. It also shows reversed order and
@@ -570,10 +613,14 @@ length, range, uniqueness, order, and canonical encoding. The experiment uses
 DER-shaped deletion targets rather than Core-validated ECDSA signatures.
 
 If HORS is used to authenticate the Script-readable Binohash index sequence,
-the existing clamped verifier is insufficient for exact index binding; see
+the original clamped verifier is insufficient for exact index binding; a
+separate exact-index verifier now has strict local checks. See
 [NR-110](negative-results/index.md#nr-110-clamped-hors-openings-do-not-bind-raw-binohash-indices)
-and the exact-index acceptance criterion in OP-009. This local HORS observation
-does not establish a flaw in the paper's complete protocol.
+and the remaining Core/integration acceptance criterion in OP-009. This local
+HORS observation does not establish a flaw in the paper's complete protocol.
+The [2-of-3 local consumer](primitives/binohash-hors-subset-local.md) now
+reuses the same checked pair for HORS and `OP_ROLL` tag selection, but does
+not execute the legacy signature path or bind a Binohash transaction digest.
 
 A separate nine-byte anchor fixture confirms the out-of-range `SIGHASH_SINGLE`
 signature boundary against Core but does not commit to transaction fields.
@@ -1519,3 +1566,22 @@ comparison built on the same lanes) is measured on the same boundary, and a cons
 such as a sortedness or entropy-style certificate uses the histogram with its live
 state, recording witness bytes and items, hint counts under repeated use, executed
 opcodes and combined peaks. Core validation is required for any deployment claim.
+
+## OP-068 — Zeckendorf consumer and composition cost
+
+The [canonical Zeckendorf decoder](primitives/zeckendorf.md) proves a unique
+binary positional numeral and can expose its decoded value to another fragment,
+but no downstream consumer is measured. Its width-12 leaf uses 300 bytes plus 16
+data-witness bytes versus 196 plus 16 for matched ordinary binary (NR-113).
+
+**Complete when:** an actual consumer uses the exact decoded value and compares
+its full boundary with ordinary binary and an ordinary scalar-only relation.
+Record script bytes, exact data and auxiliary-hint item counts and serialized
+bytes for every measured invocation or batch, combined main/alt stack peak,
+static and executed non-push opcodes, and the depth/output-checking boundary.
+Include malformed, adjacent-set-bit and wrong-output witnesses, caller-owned
+state, the fixed terminal predicate, and the maximum-width cost or a precise
+reason it cannot compose. A bounded arithmetic consumer is sufficient for the
+first experiment; do not infer a protocol, compression or scalar-multiplication
+win from representation uniqueness alone. Core differential validation is
+required for any deployment claim.

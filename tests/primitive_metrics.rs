@@ -60,6 +60,131 @@ use num_traits::One;
 // FullWidth comparison rows remain stable when the public default changes.
 type FullWidthWots32 = FastWinternitz<32, Hash160, FullWidth>;
 
+#[test]
+fn binohash_pinning_skip_core_report_metrics_are_current() {
+    use bitcoin::{consensus::deserialize, hex::FromHex, Transaction};
+
+    let report: serde_json::Value = serde_json::from_str(include_str!(
+        "data/binohash-single-bug-pinning-skip-v30.3.json"
+    ))
+    .unwrap();
+    assert_eq!(report["run_passed"], true);
+    let fixture = &report["fixture"];
+    let transactions: Vec<Transaction> = report["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| {
+            let bytes = Vec::from_hex(row["transaction"]["hex"].as_str().unwrap()).unwrap();
+            deserialize(&bytes).unwrap()
+        })
+        .collect();
+    assert_eq!(transactions.len(), 9);
+    assert!(transactions
+        .iter()
+        .all(|tx| tx.input[1].script_sig.len() == 46));
+    let weights: Vec<usize> = transactions
+        .iter()
+        .map(|tx| tx.weight().to_wu() as usize)
+        .collect();
+    let hex_bytes = |value: &serde_json::Value| value.as_str().unwrap().len() / 2;
+    check_readme_metrics(
+        [
+            (
+                "binohash_pinning_skip_lock",
+                hex_bytes(&fixture["anchor_script_pubkey_hex"]),
+            ),
+            (
+                "binohash_pinning_skip_redeem",
+                hex_bytes(&fixture["anchor_redeem_script_hex"]),
+            ),
+            (
+                "binohash_pinning_skip_scriptsig",
+                transactions[0].input[1].script_sig.len(),
+            ),
+            (
+                "binohash_pinning_skip_weight_min",
+                *weights.iter().min().unwrap(),
+            ),
+            (
+                "binohash_pinning_skip_weight_max",
+                *weights.iter().max().unwrap(),
+            ),
+        ]
+        .into_iter()
+        .map(|(key, value)| Metric {
+            readme: "src/introspection/README.md",
+            key,
+            value,
+        })
+        .collect(),
+    );
+}
+
+#[test]
+fn binohash_four_mode_core_report_metrics_are_current() {
+    let report: serde_json::Value =
+        serde_json::from_str(include_str!("data/binohash-four-mode-pinning-v30.3.json")).unwrap();
+    assert_eq!(report["run_passed"], true);
+    let fixture = &report["fixture"];
+    let valid = &fixture["valid"];
+    let readme = "src/introspection/README.md";
+    check_readme_metrics(vec![
+        Metric {
+            readme,
+            key: "binohash_four_mode_lock",
+            value: fixture["locking_script_bytes"].as_u64().unwrap() as usize,
+        },
+        Metric {
+            readme,
+            key: "binohash_four_mode_weight",
+            value: valid["weight"].as_u64().unwrap() as usize,
+        },
+        Metric {
+            readme,
+            key: "binohash_four_mode_scriptsig",
+            value: valid["input_script_sig_bytes"][1].as_u64().unwrap() as usize,
+        },
+    ]);
+}
+
+#[test]
+fn binohash_two_round_core_report_metrics_are_current() {
+    let report: serde_json::Value =
+        serde_json::from_str(include_str!("data/binohash-two-round-v30.3.json")).unwrap();
+    assert_eq!(report["run_passed"], true);
+    let fixture = &report["fixture"];
+    let valid = &fixture["transactions"]["valid"];
+    let readme = "src/introspection/README.md";
+    check_readme_metrics(vec![
+        Metric {
+            readme,
+            key: "binohash_two_round_lock",
+            value: fixture["locking_script_bytes"].as_u64().unwrap() as usize,
+        },
+        Metric {
+            readme,
+            key: "binohash_two_round_redeem",
+            value: fixture["redeem_script_bytes"].as_u64().unwrap() as usize,
+        },
+        Metric {
+            readme,
+            key: "binohash_two_round_weight",
+            value: valid["weight"].as_u64().unwrap() as usize,
+        },
+        Metric {
+            readme,
+            key: "binohash_two_round_easy_sig",
+            value: valid["input_script_sig_bytes"][0].as_u64().unwrap() as usize,
+        },
+        Metric {
+            readme,
+            key: "binohash_two_round_main_sig",
+            value: valid["input_script_sig_bytes"][1].as_u64().unwrap() as usize,
+        },
+    ]);
+}
+
 fn ripemd160_midstate_42x64() -> [u32; 5] {
     let mut engine = bitcoin_ripemd160::HashEngine::default();
     engine.input(&[0x42; 64]);
@@ -11659,6 +11784,137 @@ fn hors_witness_boundary_metrics_are_current() {
     ]);
 }
 
+#[test]
+fn hors_exact_index_metrics_are_current() {
+    let preimages = (0..32).map(|i| vec![i as u8; 32]).collect::<Vec<_>>();
+    let public_keys = hors::hors_public_keys(&preimages);
+    let witness = hors::hors_unlocking_witness(&preimages, &[0, 4, 9, 13, 17, 21, 25, 31]);
+    let max_witness = hors::hors_unlocking_witness(&preimages, &(1..=8).collect::<Vec<_>>());
+    let clamped = hors::hors_locking_script(&public_keys, 8);
+    let exact = hors::hors_exact_index_locking_script(&public_keys, 8);
+    let clamped_non_push = static_non_push_opcodes(clamped.clone());
+    let exact_non_push = static_non_push_opcodes(exact.clone());
+    let clamped_execution = execute_script_with_inputs_strict(clamped, witness.clone());
+    let exact_execution = execute_script_with_inputs_strict(exact.clone(), witness.clone());
+    assert!(clamped_execution.success, "clamped metric execution failed");
+    assert!(exact_execution.success, "exact metric execution failed");
+    // Tapscript ExecStats::opcode_count includes pushes; both verifiers are
+    // straight-line, so static non-push counts equal executed non-push counts.
+    assert_eq!(clamped_execution.stats.opcode_count, 145);
+    assert_eq!(exact_execution.stats.opcode_count, 250);
+    check_readme_metrics(vec![
+        Metric {
+            readme: "src/signatures/hors/README.md",
+            key: "hors_clamped_ops_n32_t8",
+            value: clamped_non_push,
+        },
+        Metric {
+            readme: "src/signatures/hors/README.md",
+            key: "hors_exact_lock_n32_t8",
+            value: script_len(exact),
+        },
+        Metric {
+            readme: "src/signatures/hors/README.md",
+            key: "hors_exact_witness_n32_t8",
+            value: witness_size(&witness),
+        },
+        Metric {
+            readme: "src/signatures/hors/README.md",
+            key: "hors_exact_witness_max_n32_t8",
+            value: witness_size(&max_witness),
+        },
+        Metric {
+            readme: "src/signatures/hors/README.md",
+            key: "hors_exact_stack_n32_t8",
+            value: exact_execution.stats.max_nb_stack_items,
+        },
+        Metric {
+            readme: "src/signatures/hors/README.md",
+            key: "hors_exact_ops_n32_t8",
+            value: exact_non_push,
+        },
+    ]);
+}
+
+#[test]
+fn binohash_hors_subset_metrics_are_current() {
+    use bitcoin_lab::introspection::binohash_hors_subset::authenticated_two_of_three_subset_script;
+
+    let preimages = [vec![0x11; 16], vec![0x22; 16], vec![0x33; 16]];
+    let public_keys: [[u8; 20]; 3] = hors::hors_public_keys(&preimages).try_into().unwrap();
+    let script = authenticated_two_of_three_subset_script(&public_keys);
+    let witness = hors::hors_unlocking_witness(&preimages, &[0, 2]);
+    let clamped = hors::hors_locking_script(&public_keys, 2);
+    let exact = hors::hors_exact_index_locking_script(&public_keys, 2);
+    let clamped_execution = execute_script_with_inputs_strict(clamped.clone(), witness.clone());
+    let exact_execution = execute_script_with_inputs_strict(exact.clone(), witness.clone());
+    let execution = execute_script_with_inputs_strict(script.clone(), witness.clone());
+    assert!(
+        clamped_execution.success,
+        "clamped HORS metric execution failed"
+    );
+    assert!(
+        exact_execution.success,
+        "exact HORS metric execution failed"
+    );
+    assert!(
+        execution.success,
+        "subset metric execution failed: {execution}"
+    );
+    check_readme_metrics(vec![
+        Metric {
+            readme: "src/introspection/README.md",
+            key: "binohash_hors_clamped_script",
+            value: script_len(clamped.clone()),
+        },
+        Metric {
+            readme: "src/introspection/README.md",
+            key: "binohash_hors_clamped_stack",
+            value: clamped_execution.stats.max_nb_stack_items,
+        },
+        Metric {
+            readme: "src/introspection/README.md",
+            key: "binohash_hors_clamped_static_ops",
+            value: static_non_push_opcodes(clamped),
+        },
+        Metric {
+            readme: "src/introspection/README.md",
+            key: "binohash_hors_exact_script",
+            value: script_len(exact.clone()),
+        },
+        Metric {
+            readme: "src/introspection/README.md",
+            key: "binohash_hors_exact_stack",
+            value: exact_execution.stats.max_nb_stack_items,
+        },
+        Metric {
+            readme: "src/introspection/README.md",
+            key: "binohash_hors_exact_static_ops",
+            value: static_non_push_opcodes(exact),
+        },
+        Metric {
+            readme: "src/introspection/README.md",
+            key: "binohash_hors_subset_script",
+            value: script_len(script.clone()),
+        },
+        Metric {
+            readme: "src/introspection/README.md",
+            key: "binohash_hors_subset_witness",
+            value: witness_size(&witness),
+        },
+        Metric {
+            readme: "src/introspection/README.md",
+            key: "binohash_hors_subset_stack",
+            value: execution.stats.max_nb_stack_items,
+        },
+        Metric {
+            readme: "src/introspection/README.md",
+            key: "binohash_hors_subset_static_ops",
+            value: static_non_push_opcodes(script),
+        },
+    ]);
+}
+
 #[path = "support/weighted_quorum.rs"]
 mod weighted_quorum_fixture;
 
@@ -17004,8 +17260,51 @@ fn binohash_subset_core_report_metrics_are_current() {
         ] {
             metrics.push(Metric { readme, key, value });
         }
+        let nonminimal = &report["spends"][index]["nonminimal_puzzle_push"]["transaction"];
+        let (weight_key, script_sig_key) = if index == 0 {
+            (
+                "binohash_subset_first_nonminimal_weight",
+                "binohash_subset_first_nonminimal_main_sig",
+            )
+        } else {
+            (
+                "binohash_subset_second_nonminimal_weight",
+                "binohash_subset_second_nonminimal_main_sig",
+            )
+        };
+        metrics.extend([
+            Metric {
+                readme,
+                key: weight_key,
+                value: nonminimal["weight"].as_u64().unwrap() as usize,
+            },
+            Metric {
+                readme,
+                key: script_sig_key,
+                value: nonminimal["input_script_sig_bytes"][1].as_u64().unwrap() as usize,
+            },
+        ]);
     }
     check_readme_metrics(metrics);
+}
+
+#[test]
+fn binohash_signed_matrix_core_report_metrics_are_current() {
+    let report: serde_json::Value = serde_json::from_str(include_str!(
+        "data/binohash-signed-sighash-matrix-v30.3.json"
+    ))
+    .unwrap();
+    assert_eq!(report["run_passed"], true);
+    let readme = "src/introspection/README.md";
+    check_readme_metrics(vec![Metric {
+        readme,
+        key: "binohash_signed_matrix_lock",
+        value: report["fixture"]["selected_script_pubkey_hex"]
+            .as_str()
+            .unwrap()
+            .len()
+            / 2,
+    }]);
 }
 
 #[test]
@@ -17277,4 +17576,119 @@ fn checked_fragment_metrics(
         .filter(|instruction| matches!(instruction, Ok(Instruction::Op(op)) if op.to_u8() > 0x60))
         .count();
     (compiled.len(), result.stats.max_nb_stack_items, opcodes)
+}
+
+mod zeckendorf_research {
+    use super::scriptnum;
+    use bitcoin_lab::support::script::*;
+
+    pub fn bits(mask: u32, width: u32) -> Vec<Vec<u8>> {
+        (0..width)
+            .map(|position| scriptnum(i64::from((mask >> position) & 1)))
+            .collect()
+    }
+
+    /// Matched ordinary power-of-two weights with identical canonical-bit checks.
+    pub fn decode_binary(width: u32) -> Script {
+        script! {
+            0
+            for position in (0..width).rev() {
+                OP_SWAP
+                OP_DUP 0 2 OP_WITHIN OP_VERIFY
+                OP_DUP OP_DUP 0 OP_ADD OP_EQUALVERIFY
+                OP_IF { 1i64 << position } OP_ADD OP_ENDIF
+            }
+        }
+    }
+}
+
+/// Compare complete leaves for the integer 100 over twelve ordinary bit items.
+#[test]
+fn zeckendorf_decoder_metrics_are_current() {
+    use bitcoin_lab::{
+        arithmetic::zeckendorf::decode_zeckendorf,
+        support::{
+            provenance,
+            tapscript::{execute_tapscript, TapscriptProfile},
+        },
+    };
+
+    assert_eq!(
+        provenance::compiler().unwrap().commit,
+        "124b561ed75ac3ec4c6ad99207d8dcdd3bc67180"
+    );
+    assert_eq!(
+        provenance::interpreter().unwrap().commit,
+        "a09e87af444034698697f0a2267e755cf72f9aed"
+    );
+
+    macro_rules! keys {
+        ($prefix:literal) => {
+            [
+                concat!($prefix, "_script"),
+                concat!($prefix, "_witness"),
+                concat!($prefix, "_witness_items"),
+                concat!($prefix, "_stack"),
+                concat!($prefix, "_static"),
+                concat!($prefix, "_executed"),
+                concat!($prefix, "_hints"),
+            ]
+        };
+    }
+
+    for (decoder, keys) in [
+        (decode_zeckendorf(12), keys!("zeckendorf_12")),
+        (
+            zeckendorf_research::decode_binary(12),
+            keys!("zeckendorf_binary_12"),
+        ),
+    ] {
+        // Zeckendorf: 89 + 8 + 3; binary: 64 + 32 + 4. Both have three ones.
+        let mask = if keys[0] == "zeckendorf_12_script" {
+            (1 << 2) | (1 << 4) | (1 << 9)
+        } else {
+            (1 << 2) | (1 << 5) | (1 << 6)
+        };
+        let witness = zeckendorf_research::bits(mask, 12);
+        assert_eq!(witness.len(), 12);
+        let leaf = script! { { decoder } 100 OP_EQUALVERIFY OP_TRUE }.compile_with_policy();
+        for profile in [TapscriptProfile::Consensus, TapscriptProfile::Policy] {
+            let result = execute_tapscript(leaf.clone(), witness.clone(), profile);
+            assert_eq!(result.accepted(), Some(true));
+            let execution = result.execution().unwrap();
+            assert!(execution.stack_limit_enforced);
+            assert_eq!(
+                execution.stats.start_validation_weight,
+                execution.stats.validation_weight
+            );
+            assert_eq!(execution.final_stack.len(), 1);
+            assert_eq!(execution.final_stack.get(0), vec![1]);
+        }
+        let (peak, executed) = measure_executed_non_push(leaf.clone(), witness.clone());
+        let static_ops = leaf
+            .instructions()
+            .filter(
+                |instruction| matches!(instruction, Ok(Instruction::Op(op)) if op.to_u8() > 0x60),
+            )
+            .count();
+        let values = [
+            leaf.len(),
+            witness_size(&witness),
+            witness.len(),
+            peak,
+            static_ops,
+            executed,
+            0,
+        ];
+        check_readme_metrics(
+            keys.into_iter()
+                .zip(values)
+                .map(|(key, value)| Metric {
+                    readme: "src/arithmetic/zeckendorf/README.md",
+                    key,
+                    value,
+                })
+                .collect(),
+        );
+    }
 }

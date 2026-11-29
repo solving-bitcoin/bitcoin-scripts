@@ -3,6 +3,63 @@
 These records prevent repeated dead ends. They are scoped observations, not
 universal impossibility proofs.
 
+## NR-111: High-byte legacy sighash types are host-only digests
+
+The rust-bitcoin 0.32.102 legacy sighash API accepts a `u32` and serializes all
+four bytes into the signing preimage. Bitcoin Core's legacy ECDSA path instead
+reads the hash type from the signature's final **one byte**. For one fixed
+two-output transaction and scriptCode, a deterministic local test finds that
+raw rust-bitcoin digests for `0x00` and `0x100` differ. The latter is a host
+digest that no legacy ECDSA signature can select; varying high `u32` bits must
+not be counted as extra Binohash flag choices.
+
+The Binohash host helper keeps its `u32` API but rejects every value above
+`0xff` with `InvalidHashType`. The focused test accepts `0x00` and `0xff`,
+compares each with the raw library result, and rejects `0x100`, `0x101`, and
+`u32::MAX`. This is `locally-reproduced`, `unclassified` host evidence. It
+does not add a funded Core spend or establish default relay policy for
+`0xff`; the separate [raw-byte census](../../research/binohash-sighash-flags/README.md)
+covers those boundaries. See [OP-011](../open-problems.md#op-011--reproduce-binohash),
+the pinned [rust-bitcoin source](https://docs.rs/bitcoin/0.32.102/src/bitcoin/crypto/sighash.rs.html#1015),
+and [Bitcoin Core v30.3's interpreter](https://github.com/bitcoin/bitcoin/blob/49faec4f87f5cd19c88db01a82e5c68b087c8227/src/script/interpreter.cpp).
+
+## NR-113: Canonical Zeckendorf validation costs more than matched power-of-two binary
+
+The [canonical Zeckendorf decoder](../primitives/zeckendorf.md) adds
+byte-canonical binary inputs, Fibonacci weights and a no-adjacent-set-bit rule
+to one exact scalar decoder. Its matched power-of-two control uses the same
+raw-canonicity checks, conditional weight additions and exact scalar comparison,
+with no adjacency requirement. Neither one is a generic rank decoder or an
+application-level commitment.
+
+| Width-12 complete leaf, value 100 | Zeckendorf | Power-of-two binary |
+| --- | ---: | ---: |
+| Script bytes | 300 | 196 |
+| Data witness bytes/items | 16 / 12 | 16 / 12 |
+| Auxiliary hint items / bytes | 0 / 0 | 0 / 0 |
+| Combined main-plus-alt peak | 16 | 16 |
+| Static non-push operations | 210 | 133 |
+| Executed non-push operations | 201 | 124 |
+| Script + data-witness bytes | 316 | 212 |
+
+The no-adjacency representation therefore costs 104 more leaf bytes on this
+fixture, with no saving on this particular witness and no peak reduction.
+Expected decoded value 100 is a locking-script constant, not a supplied scalar
+or an auxiliary hint. Static counts include all branch bodies; executed counts
+include branch delimiters but omit unexecuted `OP_ADD` bodies. The boundary is
+complete-leaf, with terminal output checks and cleaning, not complete-spend.
+Both are `CompileOptions::ALL` policy products under strict local tapscript
+execution. Evidence is `locally-reproduced`; execution is `unclassified`.
+
+Every one of the 4,096 width-12 masks is examined: 377 no-adjacent masks
+decode bijectively onto `0..=376`; the rest reject. A prototype used `offset+1`
+for the second `OP_PICK` after copying the first bit. This reselected that copy,
+rejecting valid sparse vectors but leaving zero-only cases apparently correct.
+The retained implementation uses `offset+2`, with adjacent-copy depth comments
+and exhaustive falsification. This is a corrected scheduler bug, not an argument
+that the numeral form is invalid. [OP-068](../open-problems.md#op-068--zeckendorf-consumer-and-composition-cost)
+covers whether a real consumer needs the canonical form enough to repay its cost.
+
 ## NR-110: Clamped HORS openings do not bind raw Binohash indices
 
 The existing [HORS-like verifier](../primitives/hors-hash160.md) intentionally
@@ -23,11 +80,15 @@ policy, not consensus. Both local tapscript profiles enforce the combined
 a Bitcoin Core legacy spend or proof that a composed Binohash protocol is
 forgeable.
 
-The current clamping API and its measured 809-byte `n=32,t=8` script remain
-unchanged. A future exact-index variant must reject out-of-range and
-noncanonical encodings while preserving the selected preimage, and must define
-whether repeated or reordered indices are legal before claiming subset
-authentication. See [OP-009](../open-problems.md#op-009--one-time-authentication-security-profiles)
+The clamping API and its measured 809-byte `n=32,t=8` script remain
+available. A separate exact-index variant now rejects out-of-range and
+noncanonical encodings and requires strictly increasing indices, excluding
+duplicates and reorderings. That result is local tapscript evidence; it does
+not yet authenticate a complete Binohash spend or establish Core consensus.
+An `n=3,t=2` [local subset consumer](../primitives/binohash-hors-subset-local.md)
+now routes one checked pair into `OP_ROLL` pool-tag selection without a second
+selector witness; it still does not execute legacy ECDSA or Core.
+See [OP-009](../open-problems.md#op-009--one-time-authentication-security-profiles)
 and [OP-011](../open-problems.md#op-011--reproduce-binohash).
 
 ## Eager mismatch state exceeds the 500-pair frontier
