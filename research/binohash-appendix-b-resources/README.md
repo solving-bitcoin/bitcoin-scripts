@@ -23,6 +23,9 @@ The example calls `ScriptCompilation::compile_with_policy()` on the complete
 single-round generated script and counts the resulting serialized instructions.
 All four configurations are below the 32 KiB optimizer cutoff, so their
 reported bytes are the final optimized serialization.
+The report records the compiler and available interpreter identities resolved
+from the `Cargo.lock` embedded in the generator build. The interpreter was
+**not executed** in this static experiment.
 
 Core's legacy `EvalScript` counts each opcode greater than `OP_16` and adds
 the public-key count when `OP_CHECKMULTISIG` executes. The profile therefore
@@ -39,9 +42,28 @@ script includes the embedded signature and hash pushes, selection and hash
 checks, puzzle-size check, puzzle public key, and terminal
 `OP_CHECKMULTISIG`. It excludes the four pinning signatures, a second round,
 any HORS/Lamport consumer, the unlocking script, funding and spending
-transactions, and witness serialization. **No unlocking data, witness, or hint
-items are supplied by this static profile**; their count, serialized bytes, and
-combined main-plus-alt-stack peak need a complete executable fixture.
+transactions, and witness serialization. The static measurement supplies
+**zero input and zero hint items**. Appendix B.2 separately specifies the
+required legacy script-entry shape: one puzzle signature, `t` selected public
+keys, `t` preimages, and `t` indices, or `1 + 3t` items. We classify the
+public keys and preimages as **2t auxiliary hint items**; the signature is a
+verification operand and the indices are selection/digest data. These are
+scriptSig data pushes for a legacy spend, **not SegWit witness items**. All
+`1 + 3t` caller items would coexist at entry to the locking script. The
+generator does not construct those pushes or measure their serialized bytes,
+dynamic stack peak, or execution.
+
+| `n,t` | Required caller items | Puzzle signature | Index data | Pubkey hints | Preimage hints | Total auxiliary hints | Static profile inputs/hints |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `10,5` | 16 | 1 | 5 | 5 | 5 | 10 | 0 / 0 |
+| `120,8` | 25 | 1 | 8 | 8 | 8 | 16 | 0 / 0 |
+| `147,8` | 25 | 1 | 8 | 8 | 8 | 16 | 0 / 0 |
+| `151,8` | 25 | 1 | 8 | 8 | 8 | 16 | 0 / 0 |
+
+The embedded signature/hash pools and script temporaries also occupy the
+combined main-plus-alt stack. The caller count alone cannot establish a
+margin under Bitcoin's 1,000-item limit, especially for repeated rounds or
+surrounding protocol state.
 
 | `n,t` | Final policy bytes | Paper one-round estimate | Byte delta | Static non-push opcodes | Core charge if multisig executes | P2SH redeem limit |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |

@@ -75,7 +75,9 @@ A separate [Appendix B.1 resource profile](../primitives/binohash-appendix-b-res
 measures one policy-compiled single-round locking script at four pool sizes.
 At `n=120,t=8` it is 3,950 bytes with 84 static non-push opcodes and a
 conditional 93-opcode Core count if its nine-key `OP_CHECKMULTISIG` executes.
-Its data are placeholders and no complete spend is built; these are not
+Appendix B.2 requires 25 legacy caller items at `t=8`, including 16
+auxiliary pubkey/preimage hints; the static profile supplies zero. Its data
+are placeholders and no complete spend is built; these are not
 two-round protocol costs or a consensus verdict.
 
 The [raw sighash-byte census](../primitives/binohash-sighash-flags.md)

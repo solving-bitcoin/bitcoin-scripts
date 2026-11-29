@@ -18,7 +18,13 @@ figures and exclude pinning and a second round.
 
 The embedded nine-byte DER-shaped values are placeholders without ECDSA key
 recovery; the twenty-byte values are not authenticated preimage commitments.
-No unlocking script or witness is built. The [implementation README](../../research/binohash-appendix-b-resources/README.md)
+No unlocking script or witness is built. The static measurement supplies zero
+input and hint items. Appendix B.2 requires `1 + 3t` legacy script-entry
+items per round: one puzzle signature, `t` indices, and `2t` auxiliary
+pubkey/preimage hints. This is 16 items with 10 hints for `t=5`, or 25 items
+with 16 hints for `t=8`; all would coexist at entry. They are scriptSig data,
+not SegWit witness items. The report embeds compiler and available-interpreter
+provenance while marking interpreter execution false. The [implementation README](../../research/binohash-appendix-b-resources/README.md)
 defines the cost boundary and Core opcode accounting. The actual
 stack peak, complete transaction weight, consensus verdict, and full
 protocol resource margin remain open under [OP-011](../open-problems.md#op-011--reproduce-binohash).
