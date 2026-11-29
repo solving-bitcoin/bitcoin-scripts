@@ -38,11 +38,16 @@ records raw funding and spend transactions, the deterministic seed and
 counter, signatures, digest, Core archive/binary hashes, and consensus and
 policy verdicts. Core revision:
 [`49faec4f87f5cd19c88db01a82e5c68b087c8227`](https://github.com/bitcoin/bitcoin/tree/49faec4f87f5cd19c88db01a82e5c68b087c8227).
+The fixture also records the compiler identity resolved from the `Cargo.lock`
+embedded at build time: `bitcoin-script` at
+[`124b561ed75ac3ec4c6ad99207d8dcdd3bc67180`](https://github.com/BitVM/rust-bitcoin-script/tree/124b561ed75ac3ec4c6ad99207d8dcdd3bc67180).
 
 ## Costs and stack boundary
 
-The complete P2SH locking scriptPubKey is 23 bytes; its policy-compiled
-redeemScript is 39 bytes with three static non-push opcodes. The complete
+The complete P2SH locking scriptPubKey is 23 bytes with two static non-push
+opcodes (`OP_HASH160`, `OP_EQUAL`). Its policy-compiled redeemScript is 39
+bytes with three static non-push opcodes. These are distinct serialized
+script boundaries; the complete P2SH path has five such opcodes. The complete
 legacy spend is **205 stripped and total bytes, 820 WU, and 205 vbytes**,
 including the 111-byte scriptSig and one 990,000-sat output. It spends a
 confirmed 1,000,000-sat output and pays a 10,000-sat fee. There are **zero

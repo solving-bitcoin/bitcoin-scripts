@@ -14,7 +14,9 @@ Core accepts the selected spend under consensus and default policy, and
 rejects both controls. Evidence is `differentially-validated` and execution
 is `policy-validated` for this fixture.
 
-The P2SH scriptPubKey is 23 bytes, the redeemScript 39 bytes, and the complete
+The P2SH scriptPubKey is 23 bytes with two static non-push opcodes, while the
+separate redeemScript is 39 bytes with three. The checked report records the
+build-embedded `bitcoin-script` compiler identity. The complete
 legacy spend 205 bytes / 820 WU, with a 111-byte scriptSig. It has zero witness
 items and zero hint items. This is a single low-difficulty nonce search, not
 the Binohash two-round protocol, pinning construction, or collision-security

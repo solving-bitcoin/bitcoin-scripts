@@ -66,6 +66,12 @@ fn binohash_der_size_core_report_metrics_are_current() {
         serde_json::from_str(include_str!("data/binohash-der-size-grind-v30.3.json")).unwrap();
     assert_eq!(report["run_passed"], true);
     let fixture = &report["fixture"];
+    assert_eq!(fixture["locking_static_non_push_opcodes"], 2);
+    assert_eq!(fixture["redeem_static_non_push_opcodes"], 3);
+    assert_eq!(
+        fixture["compiler"]["commit"],
+        bitcoin_lab::support::provenance::compiler().unwrap().commit
+    );
     let valid = &fixture["transactions"]["valid"];
     let readme = "src/introspection/README.md";
     check_readme_metrics(vec![
