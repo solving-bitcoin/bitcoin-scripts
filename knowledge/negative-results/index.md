@@ -1880,6 +1880,19 @@ produce the same digest, and a repeated index aliases a shorter selection.
 Distinct digests for the 252 canonical subsets therefore do not make an
 unvalidated index vector a canonical or collision-resistant protocol digest.
 
+The printed Appendix B.1 locking script also places the `OP_CHECKMULTISIG`
+dummy above its embedded hash and signature pools. With the Appendix B.2
+caller layout, the first `{2*n-i} OP_ROLL` therefore selects a 20-byte hash
+instead of an index and fails the following four-byte Script-number operation.
+The static resource profile corrects this by parking the selected signatures
+on the alt stack, inserting the dummy below them, and restoring them. That
+correction establishes a coherent generated layout, not execution of the
+terminal signature check or validation of the full protocol.
+A focused `n=3,t=2` diagnostic does execute the corrected prefix with matching
+HASH160 openings and verifies the exact terminal operand order after replacing
+only `OP_CHECKMULTISIG`; that narrower result does not cure the missing legacy
+signature, transaction, or two-round protocol evidence.
+
 A separate nine-byte `SIGHASH_SINGLE` anchor validates the constant-digest
 boundary under Core, but that digest commits to no transaction field.
 

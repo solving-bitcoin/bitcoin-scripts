@@ -604,12 +604,20 @@ paper-formula estimates, not measured Script or Core validation. Reproduce the
 full script and actual grind distribution before drawing protocol conclusions.
 
 An [Appendix B.1 static profile](../research/binohash-appendix-b-resources/README.md)
-now measures policy-produced single-round locking scripts: 3,950 bytes for
-`n=120,t=8` and a conditional 93-opcode Core charge if its multisig executes.
+now measures policy-produced single-round locking scripts after correcting the
+printed listing's misplaced multisig dummy: 3,966 bytes for `n=120,t=8` and a
+conditional 109-opcode Core charge if its multisig executes. The correction
+parks `t` selected signatures on the alt stack, inserts the dummy below them,
+and restores them, adding `2t` opcodes. The printed pre-loop placement instead
+shifts the first selector onto a 20-byte hash and cannot reach the intended
+terminal check.
 Appendix B.2 requires 25 legacy entry items per round, including 16
 auxiliary pubkey/preimage hints, but this static profile supplies none and
-does not measure the dynamic stack peak. The values are deterministic
-placeholder data. The acceptance criterion for
+does not measure the dynamic stack peak. A focused `n=3,t=2` diagnostic with
+matching HASH160 openings reaches and verifies the corrected terminal operand
+layout at a 15-item strict peak after replacing the disabled tapscript
+`OP_CHECKMULTISIG`; it does not execute legacy signatures or measure the larger
+profiles. The static-profile values are deterministic placeholder data. The acceptance criterion for
 the remaining resource gap is a complete two-round signed spend with exact
 locking bytes, unlocking serialization, combined stack peak, Core opcode
 charge and consensus/policy verdicts.

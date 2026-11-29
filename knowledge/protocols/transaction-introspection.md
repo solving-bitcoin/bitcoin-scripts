@@ -73,8 +73,11 @@ two-round grinding. Default policy rejects the valid spend.
 
 A separate [Appendix B.1 resource profile](../primitives/binohash-appendix-b-resources.md)
 measures one policy-compiled single-round locking script at four pool sizes.
-At `n=120,t=8` it is 3,950 bytes with 84 static non-push opcodes and a
-conditional 93-opcode Core count if its nine-key `OP_CHECKMULTISIG` executes.
+It corrects the printed listing's pre-loop multisig dummy, which shifts the
+first selector onto a hash, by inserting the dummy below the selected
+signatures after the loop. At `n=120,t=8` the corrected fragment is 3,966 bytes
+with 100 static non-push opcodes and a conditional 109-opcode Core count if its
+nine-key `OP_CHECKMULTISIG` executes.
 Appendix B.2 requires 25 legacy caller items at `t=8`, including 16
 auxiliary pubkey/preimage hints; the static profile supplies zero. Its data
 are placeholders and no complete spend is built; these are not
