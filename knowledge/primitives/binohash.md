@@ -20,6 +20,9 @@ transaction-dependent digest that Bitcoin Script can extract and authenticate.
   A [reduced four-mode pinning fixture](../../research/binohash-four-mode-pinning/README.md)
   validates one funded bare-script spend and six field-mutation controls, using
   low-work exact signature-size predicates.
+  A [reduced two-round fixture](binohash-two-round-subsets.md) executes two
+  separate one-of-two signature pools in one funded P2SH spend under Core
+  consensus, without exporting authenticated indices.
 - **Reported profile:** the paper proposes a two-round nonce extraction design
   with tunable work/collision parameters and a Lamport-signable output.
 - **Execution context:** relies on legacy signature semantics, not the local
