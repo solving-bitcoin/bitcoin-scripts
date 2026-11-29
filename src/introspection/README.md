@@ -24,12 +24,18 @@ helper.
 The focused tests cover canonical direct/`PUSHDATA1`/`PUSHDATA2` deletion,
 embedded and non-minimal encodings, malformed parser termination,
 subset-dependent digests, the legacy `SIGHASH_SINGLE` bug constant, invalid
-selections, and invalid input indices. The host helper alone remains
+selections, invalid input indices, and out-of-byte-range sighash flags. The host helper alone remains
 `unclassified`; the separate funded configuration is
 `differentially-validated` against Core v30.3 and `consensus-validated`, but
 fails default relay policy. The PUSHDATA boundary tests use arbitrary byte
 vectors to exercise the public host helper; they do not claim that vectors
 larger than Bitcoin's DER-signature bound are valid signatures.
+
+The public digest API accepts a `u32` for compatibility but rejects values
+above `0xff`: a legacy ECDSA signature appends one sighash byte. The focused
+boundary test shows that rust-bitcoin's raw `0x00` and `0x100` digests differ
+for one fixed template, although `0x100` cannot be selected by such a
+signature. See [NR-111](../../knowledge/negative-results/index.md#nr-111-high-byte-legacy-sighash-types-are-host-only-digests).
 
 The [2-of-3 subset fixture](../../research/binohash-subset/README.md) separately
 uses `OP_ROLL` to choose two embedded signatures and consumes their canonical
