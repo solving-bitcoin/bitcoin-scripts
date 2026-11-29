@@ -16954,12 +16954,29 @@ fn adler32_state_metrics_are_current() {
 
 #[test]
 fn binohash_appendix_b_resource_metrics_are_current() {
+    use bitcoin_lab::support::provenance;
     let report: serde_json::Value =
         serde_json::from_str(include_str!("data/binohash-appendix-b-resources.json")).unwrap();
     assert_eq!(
         report["experiment"],
         "binohash-appendix-b-single-round-static"
     );
+    assert_eq!(
+        report["compiler"]["commit"],
+        provenance::compiler().unwrap().commit
+    );
+    assert_eq!(
+        report["available_interpreter"]["commit"],
+        provenance::interpreter().unwrap().commit
+    );
+    assert_eq!(report["interpreter_executed"], false);
+    for config in report["configurations"].as_array().unwrap() {
+        let t = config["t"].as_u64().unwrap();
+        assert_eq!(config["static_profile_input_items"], 0);
+        assert_eq!(config["static_profile_hint_items"], 0);
+        assert_eq!(config["required_legacy_entry_items"], 1 + 3 * t);
+        assert_eq!(config["required_legacy_auxiliary_hint_items"], 2 * t);
+    }
     let row = report["configurations"]
         .as_array()
         .unwrap()

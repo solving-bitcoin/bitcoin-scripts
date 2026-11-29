@@ -8206,7 +8206,7 @@
         "signature-size-constraint"
       ],
       "security": "Deterministic DER-shaped signatures and hash values are placeholders. No actual signing, opening, spend, pinning, two-round composition, or collision-security claim is made.",
-      "stack_contract": "Locking-script-only Appendix B.1 fragment. A caller must supply puzzle signature, selected public keys, preimages, and indices in Appendix B.2 order; the terminal CHECKMULTISIG boolean and clean-stack status are untested.",
+      "stack_contract": "Locking-script-only Appendix B.1 fragment. Static measurement supplies zero input/hint items. Appendix B.2 requires 1+3t coexisting legacy script-entry items: one puzzle signature operand, t index data items, and 2t auxiliary hints (t selected pubkeys plus t preimages). These are scriptSig data, not SegWit witness items. Terminal CHECKMULTISIG boolean and clean-stack status are untested.",
       "configurations": [
         {
           "id": "n120-t8-single-round-static",
@@ -8221,10 +8221,17 @@
             "core_opcode_charge_if_multisig_reached": 93,
             "paper_estimated_single_round_bytes": 3964,
             "actual_minus_estimate_bytes": -14,
-            "witness_items": null,
-            "hint_items": null
+            "witness_items": 0,
+            "hint_items": 0,
+            "static_profile_input_items": 0,
+            "required_legacy_entry_items": 25,
+            "required_legacy_puzzle_signature_items": 1,
+            "required_legacy_index_items": 8,
+            "required_legacy_pubkey_hint_items": 8,
+            "required_legacy_preimage_hint_items": 8,
+            "required_legacy_auxiliary_hint_items": 16
           },
-          "includes": "fragment-only: static Appendix B.1 single-round locking script after compile_with_policy; embeds placeholder DER-shaped signatures and hash values, selection and hash-check code, puzzle size check and terminal CHECKMULTISIG; excludes unlocking data, witness serialization, pinning, second round, transaction and execution",
+          "includes": "fragment-only: static Appendix B.1 single-round locking script after compile_with_policy; embeds placeholder DER-shaped signatures and hash values, selection and hash-check code, puzzle size check and terminal CHECKMULTISIG; supplies zero input and hint items; required 25 caller items including 16 auxiliary hints are excluded; excludes unlocking data, witness serialization, pinning, second round, transaction and execution",
           "script_bytes": 3950,
           "witness_bytes": null,
           "witness_bytes_max": null,
@@ -8243,7 +8250,7 @@
       "limitations": [
         "Static locking-script measurement does not establish a valid signature, transaction, or consensus verdict",
         "The Core CHECKMULTISIG pubkey charge is conditional on reaching that opcode and is not an observed trace",
-        "No unlocking item count, witness size, combined stack peak, or full two-round protocol cost is measured"
+        "Appendix B.2 caller item/hint counts are analytic; no unlocking serialization, combined stack peak, or full two-round protocol cost is measured"
       ],
       "open_problems": [
         "OP-011"

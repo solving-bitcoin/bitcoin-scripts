@@ -8,7 +8,10 @@ use bitcoin::{
     script::Instruction,
     secp256k1::{PublicKey, Secp256k1, SecretKey},
 };
-use bitcoin_lab::support::script::{script, ScriptCompilation};
+use bitcoin_lab::support::{
+    provenance,
+    script::{script, ScriptCompilation},
+};
 use serde_json::{json, Value};
 
 fn profile(n: usize, t: usize) -> Value {
@@ -73,6 +76,14 @@ fn profile(n: usize, t: usize) -> Value {
         "rounds": 1,
         "execution": "unclassified",
         "evidence": "locally-reproduced",
+        "static_profile_input_items": 0,
+        "static_profile_hint_items": 0,
+        "required_legacy_entry_items": 1 + 3 * t,
+        "required_legacy_puzzle_signature_items": 1,
+        "required_legacy_index_items": t,
+        "required_legacy_pubkey_hint_items": t,
+        "required_legacy_preimage_hint_items": t,
+        "required_legacy_auxiliary_hint_items": 2 * t,
         "policy_compiled_locking_script_bytes": compiled.len(),
         "non_push_opcodes": non_push_opcodes,
         "core_opcode_count_if_multisig_reached": core_opcode_count_if_multisig_reached,
@@ -88,19 +99,25 @@ fn profile(n: usize, t: usize) -> Value {
     })
 }
 
-fn main() {
-    println!(
-        "{}",
-        json!({
+fn report() -> Value {
+    let compiler = provenance::compiler().expect("build-embedded compiler provenance");
+    let interpreter = provenance::interpreter().expect("build-embedded interpreter provenance");
+    json!({
             "experiment": "binohash-appendix-b-single-round-static",
             "source_pdf": "https://robinlinus.com/binohash.pdf",
             "source_pdf_sha256": "1be2b63034a86db1f9f4a35c7963248d307583723079ff25284a9fc4affee94a",
             "source_section": "Appendix B.1",
             "core_opcode_source_commit": "49faec4f87f5cd19c88db01a82e5c68b087c8227",
             "compilation": "ScriptCompilation::compile_with_policy; CompileOptions::ALL below 32 KiB",
+            "compiler": {"name": compiler.name, "version": compiler.version, "source": compiler.source, "commit": compiler.commit},
+            "available_interpreter": {"name": interpreter.name, "version": interpreter.version, "source": interpreter.source, "commit": interpreter.commit},
+            "interpreter_executed": false,
             "configurations": [profile(10, 5), profile(120, 8), profile(147, 8), profile(151, 8)],
-        })
-    );
+    })
+}
+
+fn main() {
+    println!("{}", report());
 }
 
 #[cfg(test)]
@@ -122,6 +139,14 @@ mod tests {
             assert_eq!(row["non_push_opcodes"], 10 * t + 4);
             assert_eq!(row["core_opcode_count_if_multisig_reached"], charged);
             assert_eq!(row["execution"], "unclassified");
+            assert_eq!(row["static_profile_input_items"], 0);
+            assert_eq!(row["static_profile_hint_items"], 0);
+            assert_eq!(row["required_legacy_entry_items"], 1 + 3 * t);
+            assert_eq!(row["required_legacy_puzzle_signature_items"], 1);
+            assert_eq!(row["required_legacy_index_items"], t);
+            assert_eq!(row["required_legacy_pubkey_hint_items"], t);
+            assert_eq!(row["required_legacy_preimage_hint_items"], t);
+            assert_eq!(row["required_legacy_auxiliary_hint_items"], 2 * t);
         }
     }
 
@@ -131,15 +156,8 @@ mod tests {
             "../tests/data/binohash-appendix-b-resources.json"
         ))
         .unwrap();
+        assert_eq!(report, super::report());
         assert_eq!(report["source_section"], "Appendix B.1");
-        assert_eq!(
-            report["configurations"],
-            json!([
-                profile(10, 5),
-                profile(120, 8),
-                profile(147, 8),
-                profile(151, 8)
-            ])
-        );
+        assert_eq!(report["interpreter_executed"], false);
     }
 }
