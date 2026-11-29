@@ -6,7 +6,6 @@ import json
 import subprocess
 import sys
 import tempfile
-import tomllib
 from functools import lru_cache
 from pathlib import Path
 
@@ -20,13 +19,14 @@ FUNDING_FEE = 10_000
 
 
 @lru_cache(maxsize=1)
-def resolved_compiler_from_lockfile():
-    lockfile = tomllib.loads((ROOT / "Cargo.lock").read_text())
-    packages = [row for row in lockfile["package"] if row.get("name") == "bitcoin-script"]
+def resolved_compiler():
+    metadata = json.loads(subprocess.check_output(
+        ["cargo", "metadata", "--locked", "--format-version", "1"], cwd=ROOT))
+    packages = [row for row in metadata["packages"] if row.get("name") == "bitcoin-script"]
     if len(packages) != 1:
         return None
     package = packages[0]
-    source = package.get("source", "")
+    source = package.get("source") or ""
     return {"name": package["name"], "version": package["version"],
             "source": source, "commit": source.rpartition("#")[2]}
 
@@ -42,7 +42,7 @@ def compiler_identity_valid(compiler):
             isinstance(commit, str) and len(commit) == 40 and
             all(c in "0123456789abcdef" for c in commit) and
             source.rpartition("#")[2] == commit and
-            compiler == resolved_compiler_from_lockfile())
+            compiler == resolved_compiler())
 
 
 def generate(txid, destination):
