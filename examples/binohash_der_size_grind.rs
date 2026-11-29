@@ -107,12 +107,13 @@ fn generate(funding: Txid, destination: ScriptBuf) -> Value {
             .serialize_der();
         let mut signature = der.to_vec();
         signature.push(FLAG);
-        if signature.len() == TARGET_BYTES {
+        if signature.len() == TARGET_BYTES && selected.is_none() {
             selected = Some((counter, signature));
-            break;
-        }
-        if first_other.is_none() {
+        } else if signature.len() != TARGET_BYTES && first_other.is_none() {
             first_other = Some((counter, signature));
+        }
+        if selected.is_some() && first_other.is_some() {
+            break;
         }
     }
     let (counter, good) = selected.expect("deterministic nonce search exceeded bound");
@@ -211,5 +212,23 @@ mod tests {
             row["compiler"]["commit"],
             provenance::compiler().unwrap().commit
         );
+    }
+
+    #[test]
+    fn continues_after_counter_zero_target_to_find_control() {
+        let funding =
+            Txid::from_str("00000000000000000000000000000000000000000000000000000000000001dc")
+                .unwrap();
+        let destination = ScriptBuf::from_bytes(
+            Vec::<u8>::from_hex(
+                "00204ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260",
+            )
+            .unwrap(),
+        );
+        let row = generate(funding, destination);
+        assert_eq!(row["selected_counter"], 0);
+        assert_eq!(row["other_counter"], 1);
+        assert_eq!(row["attempts"], 1);
+        assert_ne!(row["other_signature_bytes"], TARGET_BYTES);
     }
 }
