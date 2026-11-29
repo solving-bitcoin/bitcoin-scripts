@@ -11,7 +11,10 @@ use bitcoin::{
     transaction, Amount, OutPoint, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid, Witness,
 };
 use bitcoin_lab::introspection::binohash::push_data;
-use bitcoin_lab::support::script::{script, ScriptCompilation};
+use bitcoin_lab::support::{
+    provenance,
+    script::{script, ScriptCompilation},
+};
 use serde_json::{json, Value};
 use std::str::FromStr;
 
@@ -52,6 +55,14 @@ fn signed_tx(base: &Transaction, signature: &[u8], redeem: &ScriptBuf) -> Transa
     tx
 }
 
+fn static_non_push_opcodes(script: &ScriptBuf) -> usize {
+    script
+        .instructions()
+        .map(|item| item.expect("valid serialized script"))
+        .filter(|item| matches!(item, Instruction::Op(op) if op.to_u8() > 0x60))
+        .count()
+}
+
 fn generate(funding: Txid, destination: ScriptBuf) -> Value {
     let secp = Secp256k1::new();
     let key = SecretKey::from_slice(&[42; 32]).unwrap();
@@ -60,13 +71,12 @@ fn generate(funding: Txid, destination: ScriptBuf) -> Value {
         OP_SIZE { TARGET_BYTES as i64 } OP_EQUALVERIFY { pubkey.clone() } OP_CHECKSIG
     }
     .compile_with_policy();
-    let static_non_push_opcodes = redeem
-        .instructions()
-        .map(|item| item.expect("valid policy-produced script"))
-        .filter(|item| matches!(item, Instruction::Op(_)))
-        .count();
-    assert_eq!(static_non_push_opcodes, 3);
+    let redeem_static_non_push_opcodes = static_non_push_opcodes(&redeem);
+    assert_eq!(redeem_static_non_push_opcodes, 3);
     let locking = p2sh(redeem.as_bytes());
+    let locking_static_non_push_opcodes = static_non_push_opcodes(&locking);
+    assert_eq!(locking_static_non_push_opcodes, 2);
+    let compiler = provenance::compiler().expect("build-embedded compiler provenance");
     let base = Transaction {
         version: transaction::Version::TWO,
         lock_time: absolute::LockTime::ZERO,
@@ -153,9 +163,11 @@ fn generate(funding: Txid, destination: ScriptBuf) -> Value {
         "public_key_hex": pubkey.to_lower_hex_string(),
         "redeem_script_hex": redeem.to_bytes().to_lower_hex_string(),
         "redeem_script_bytes": redeem.len(),
-        "redeem_static_non_push_opcodes": static_non_push_opcodes,
+        "redeem_static_non_push_opcodes": redeem_static_non_push_opcodes,
         "locking_script_hex": locking.to_bytes().to_lower_hex_string(),
         "locking_script_bytes": locking.len(),
+        "locking_static_non_push_opcodes": locking_static_non_push_opcodes,
+        "compiler": {"name": compiler.name, "version": compiler.version, "source": compiler.source, "commit": compiler.commit},
         "good_signature_hex": good.to_lower_hex_string(),
         "wrong_size_signature_hex": wrong_size.to_lower_hex_string(),
         "wrong_ecdsa_signature_hex": wrong_ecdsa.to_lower_hex_string(),
@@ -192,6 +204,12 @@ mod tests {
         assert_ne!(
             row["transactions"]["valid"]["txid"],
             row["transactions"]["invalid_size"]["txid"]
+        );
+        assert_eq!(row["locking_static_non_push_opcodes"], 2);
+        assert_eq!(row["redeem_static_non_push_opcodes"], 3);
+        assert_eq!(
+            row["compiler"]["commit"],
+            provenance::compiler().unwrap().commit
         );
     }
 }

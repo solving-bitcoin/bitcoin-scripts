@@ -121,6 +121,10 @@ same-size invalid-ECDSA controls fail.
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | <!-- metric:binohash_der_lock -->23<!-- /metric:binohash_der_lock --> bytes | <!-- metric:binohash_der_redeem -->39<!-- /metric:binohash_der_redeem --> bytes | <!-- metric:binohash_der_weight -->820<!-- /metric:binohash_der_weight --> WU | <!-- metric:binohash_der_scriptsig -->111<!-- /metric:binohash_der_scriptsig --> bytes | 0 | 0 |
 
+The 23-byte scriptPubKey has two static non-push opcodes; the separate
+39-byte redeemScript has three. The checked report records the build-embedded
+compiler identity for the policy-produced redeemScript.
+
 The [raw sighash-byte census](../../research/binohash-sighash-flags/README.md)
 independently signs all 256 flag values in P2SH spends. Its canonical `01`
 sample has this complete-transaction boundary:
