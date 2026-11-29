@@ -56,6 +56,12 @@ controls also fail Core at the explicit size predicate. This result is
 `differentially-validated` and `consensus-validated` for the reduced fixture;
 it does not establish the two-round grind or full Binohash security.
 
+The [signed six-mode matrix](../../research/binohash-signed-sighash-matrix/README.md)
+adds funded two-input P2SH signatures and pinned Core verdicts for those eight
+field boundaries. It exercises ordinary `OP_CHECKSIG` transaction commitments
+without embedded-signature deletion; its result does not strengthen the
+Binohash pinning or grinding claim.
+
 The [10-choose-5 host probe](../../research/binohash-ten-choose-five/README.md)
 enumerates all 252 ascending subsets in one fixed template and finds distinct
 local legacy digests. Reverse order and duplicate selections demonstrate

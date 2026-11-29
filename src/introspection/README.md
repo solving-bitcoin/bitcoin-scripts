@@ -72,6 +72,19 @@ size predicates are low-work execution probes, not a security bound.
 | ---: | ---: | ---: | ---: | ---: |
 | <!-- metric:binohash_four_mode_lock -->159<!-- /metric:binohash_four_mode_lock --> bytes | <!-- metric:binohash_four_mode_weight -->1756<!-- /metric:binohash_four_mode_weight --> WU | <!-- metric:binohash_four_mode_scriptsig -->288<!-- /metric:binohash_four_mode_scriptsig --> bytes | 0 | 0 |
 
+The [signed six-mode matrix](../../research/binohash-signed-sighash-matrix/README.md)
+checks the same eight field boundaries in funded two-input P2SH transactions
+against pinned Core. It uses ordinary `OP_CHECKSIG` signatures and calls the
+Binohash digest helper without selected FindAndDelete candidates. The six
+baselines and changed-digest rejections have direct block verdicts;
+unchanged-digest variants have default-policy acceptance verdicts.
+
+The selected P2SH scriptPubKey is <!-- metric:binohash_signed_matrix_lock -->23<!-- /metric:binohash_signed_matrix_lock -->
+bytes and its redeemScript is 35 bytes in scriptSig. The complete `ALL`
+baseline weighs 1,152 WU; the `ANYONECANPAY|NONE` baseline weighs 1,156 WU.
+Both have zero witness and hint items. The separate funding transaction is
+excluded.
+
 The [raw sighash-byte census](../../research/binohash-sighash-flags/README.md)
 independently signs all 256 flag values in P2SH spends. Its canonical `01`
 sample has this complete-transaction boundary:
