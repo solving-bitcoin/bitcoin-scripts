@@ -1,7 +1,7 @@
 # Binohash SIGHASH_SINGLE bug pinning-skip boundary
 
 The [nine-byte anchor](binohash-single-anchor.md) validates a fixed embedded
-legacy signature only when its input index exceeds the output count. The
+legacy signature when its input index is at least the output count. The
 [adversarial regression](../../research/binohash-single-bug-pinning-skip/README.md)
 checks nine field mutations that keep this condition true: version, locktime,
 selected and other prevouts, selected and other sequences, output value, output

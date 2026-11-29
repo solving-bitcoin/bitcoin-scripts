@@ -22,6 +22,9 @@ class TwoRoundReportTests(unittest.TestCase):
 
     def test_critical_evidence_changes_fail(self):
         edits = [
+            lambda r: r["fixture"].pop("compiler"),
+            lambda r: r["fixture"]["compiler"].__setitem__("commit", "0" * 40),
+            lambda r: r["fixture"]["compiler"].__setitem__("source", "path+local"),
             lambda r: r["fixture"].__setitem__("selected_indices", [0, 0]),
             lambda r: r["fixture"].__setitem__("round_candidate_counts", [1, 1]),
             lambda r: r["fixture"]["round_candidates"][1][1].__setitem__("passes_size", False),

@@ -130,8 +130,8 @@ not execute ECDSA or Core consensus.
 
 The [nine-byte SINGLE anchor](../../research/binohash-single-anchor/README.md)
 is another raw legacy P2SH fixture. A recovered public key verifies an
-embedded minimum-size ECDSA signature only when input index 1 exceeds the
-one-output count. Pinned Core accepts that spend and rejects adding an output
+embedded minimum-size ECDSA signature when input index 1 is outside the
+one-output range. Pinned Core accepts that spend and rejects adding an output
 or moving the anchor to input index 0. Its checked complete-transaction
 boundary is:
 
@@ -145,10 +145,19 @@ spend is consensus-valid but fails default relay policy under
 
 The [SINGLE pinning-skip regression](../../research/binohash-single-bug-pinning-skip/README.md)
 keeps that same embedded signature valid across version, locktime, input,
-sequence, and output mutations while input index 1 exceeds output count 1.
+sequence, and output mutations while input index 1 is outside the one-output range.
 Pinned Core mines nine disjoint variants and rejects the two controls that
 make the selected output exist. This is a consensus boundary result; default
 relay policy still rejects the valid spends.
+
+| P2SH scriptPubKey | RedeemScript | Anchor scriptSig | Complete spend range | Witness items | Hint items |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| <!-- metric:binohash_pinning_skip_lock -->23<!-- /metric:binohash_pinning_skip_lock --> bytes | <!-- metric:binohash_pinning_skip_redeem -->45<!-- /metric:binohash_pinning_skip_redeem --> bytes | <!-- metric:binohash_pinning_skip_scriptsig -->46<!-- /metric:binohash_pinning_skip_scriptsig --> bytes | <!-- metric:binohash_pinning_skip_weight_min -->688<!-- /metric:binohash_pinning_skip_weight_min -->–<!-- metric:binohash_pinning_skip_weight_max -->732<!-- /metric:binohash_pinning_skip_weight_max --> WU | 0 | 0 |
+
+These complete legacy transactions include the other 2-byte scriptSig and
+exclude the separate funding transaction. The output-script and combined
+mutations weigh 688 WU; the other seven variants weigh 732 WU. Combined stack
+peak and executed opcode count remain unmeasured.
 
 The separate [CODESEPARATOR fixture](../../research/binohash-codesep/README.md)
 requires its caller to identify the suffix after the last executed separator

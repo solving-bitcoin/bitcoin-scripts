@@ -550,8 +550,13 @@ relay policy rejects the valid spends under `CONST_SCRIPTCODE`. A second toy
 fixture now checks 2-of-3 `OP_ROLL` selection, a signature-size condition, and
 an index-selected preimage predicate against pinned Core, including malformed
 controls. A host-side six-mode matrix identifies which transaction-field
-mutations change each canonical legacy sighash in one fixed template, but it
-has no signed-spend or Core verdict. A separate funded bare-legacy fixture now
+mutations change each canonical legacy sighash in one fixed template. The
+[signed six-mode matrix](../research/binohash-signed-sighash-matrix/README.md)
+now compares eight mutations per mode against pinned Core: all six baselines
+are policy accepted and mined, 34 changed-digest variants are consensus
+rejected, and 14 unchanged-digest variants are policy accepted. Those ordinary
+P2SH signature checks do not embed signatures for `FindAndDelete` or establish
+transaction pinning. A separate funded bare-legacy fixture now
 combines four ordered signature-size checks (`82`, `02`, `81`, `01`) in one
 Core-validated spend. It verifies mutation dependencies with cheap 71-byte
 predicates; it does not impose the paper's security-scale pinning work. The
@@ -559,6 +564,13 @@ full protocol remains open because two-round grinding, authenticated Script
 extraction, and complete protocol costs are not reproduced. A stronger
 pinning result must reproduce the paper's work target and show the committed
 template cannot be changed without that work under the stated threat model.
+
+The [SINGLE pinning-skip regression](../research/binohash-single-bug-pinning-skip/README.md)
+confirms nine funded field-mutation variants with the same embedded signature
+while input index 1 is outside the one-output range. Two controls that restore
+an existing selected output fail Core consensus. This counterexample requires
+a full protocol to bind those fields with another authenticated predicate or
+ensure the selected output exists; it does not establish pinning security.
 
 The same 2-of-3 fixture now accepts two scriptSig encodings of the identical
 signature stack in alternate Core blocks at the same height, with distinct

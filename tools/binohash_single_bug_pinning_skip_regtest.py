@@ -200,7 +200,7 @@ def main():
         "schema_version": 1,
         "experiment": "funded-binohash-single-bug-pinning-skip",
         "initial_mocktime": START_TIME,
-        "scope": "Nine disjoint two-input legacy P2SH spends retain an embedded nine-byte SIGHASH_SINGLE signature while the anchor input index exceeds output count. Two boundary-crossing controls fail. Direct Core block verdicts, but default policy rejects all accepted spends under CONST_SCRIPTCODE. No full Binohash pinning or security bound.",
+        "scope": "Nine disjoint two-input legacy P2SH spends retain an embedded nine-byte SIGHASH_SINGLE signature while the anchor input index is at least the output count. Two boundary-crossing controls fail. Direct Core block verdicts, but default policy rejects all accepted spends under CONST_SCRIPTCODE. No full Binohash pinning or security bound.",
     }
     try:
         binary, provenance = core_binary(args.cache_dir.resolve(), args.download_core)

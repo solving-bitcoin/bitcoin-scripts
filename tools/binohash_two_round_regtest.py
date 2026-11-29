@@ -38,6 +38,13 @@ def run(node, report):
     report["mining_address"] = address
     report["destination_script_pubkey_hex"] = destination
     template = generate(ZERO_TXID, destination)
+    metadata = json.loads(subprocess.check_output(
+        ["cargo", "metadata", "--locked", "--format-version", "1"], cwd=ROOT))
+    packages = [package for package in metadata["packages"]
+                if package["name"] == "bitcoin-script"]
+    if (len(packages) != 1 or any(template["compiler"][key] != packages[0][key]
+                                  for key in ("name", "version", "source"))):
+        raise RuntimeError("Compiled script compiler differs from Cargo's resolved graph")
     if (template["experiment"] != "binohash-two-round-subsets" or
             template["funding_txid"] != ZERO_TXID or
             template["target_puzzle_signature_bytes"] != 71 or
@@ -61,6 +68,8 @@ def run(node, report):
             break
     else:
         raise RuntimeError("No deterministic funding txid preserved the two-round script")
+    if fixture["compiler"] != template["compiler"]:
+        raise RuntimeError("Compiler identity changed during funding search")
     report["funding_search_attempt"] = attempt
     report["funding_transaction"] = funding
     if node.rpc("sendrawtransaction", funding["hex"]) != funding["txid"]:
@@ -91,6 +100,17 @@ def run(node, report):
 def report_passed(report):
     try:
         f = report["fixture"]
+        compiler = f["compiler"]
+        commit = compiler["commit"]
+        if (compiler["name"] != "bitcoin-script" or
+                not isinstance(compiler["version"], str) or not compiler["version"] or
+                compiler["policy"] != "ScriptCompilation::compile_with_policy" or
+                not isinstance(commit, str) or len(commit) != 40 or
+                any(character not in "0123456789abcdef" for character in commit) or
+                not isinstance(compiler["source"], str) or
+                not compiler["source"].startswith("git+") or
+                compiler["source"].rpartition("#")[2] != commit):
+            return False
         valid = f["transactions"]["valid"]
         if ("infrastructure_error" in report or report["schema_version"] != 1 or
                 report["experiment"] != "funded-binohash-two-round-subsets" or

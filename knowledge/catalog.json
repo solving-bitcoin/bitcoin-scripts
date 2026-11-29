@@ -35256,7 +35256,9 @@
           "validation_weight": null,
           "setup_script_bytes": null,
           "per_use_script_bytes": null,
-          "metric_keys": []
+          "metric_keys": [
+            "binohash_pinning_skip_lock"
+          ]
         }
       ],
       "limitations": [

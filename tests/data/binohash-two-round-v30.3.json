@@ -52,6 +52,13 @@
   "destination_script_pubkey_hex": "00204ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260",
   "experiment": "funded-binohash-two-round-subsets",
   "fixture": {
+    "compiler": {
+      "commit": "124b561ed75ac3ec4c6ad99207d8dcdd3bc67180",
+      "name": "bitcoin-script",
+      "policy": "ScriptCompilation::compile_with_policy",
+      "source": "git+https://github.com/BitVM/rust-bitcoin-script#124b561ed75ac3ec4c6ad99207d8dcdd3bc67180",
+      "version": "0.4.0"
+    },
     "easy_script_pubkey_hex": "a914da1745e9b549bd0bfa1a569971c77eba30cd5a4b87",
     "experiment": "binohash-two-round-subsets",
     "fee_sat": 20000,

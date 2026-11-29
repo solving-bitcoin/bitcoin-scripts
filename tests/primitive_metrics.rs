@@ -61,6 +61,67 @@ use num_traits::One;
 type FullWidthWots32 = FastWinternitz<32, Hash160, FullWidth>;
 
 #[test]
+fn binohash_pinning_skip_core_report_metrics_are_current() {
+    use bitcoin::{consensus::deserialize, hex::FromHex, Transaction};
+
+    let report: serde_json::Value = serde_json::from_str(include_str!(
+        "data/binohash-single-bug-pinning-skip-v30.3.json"
+    ))
+    .unwrap();
+    assert_eq!(report["run_passed"], true);
+    let fixture = &report["fixture"];
+    let transactions: Vec<Transaction> = report["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| {
+            let bytes = Vec::from_hex(row["transaction"]["hex"].as_str().unwrap()).unwrap();
+            deserialize(&bytes).unwrap()
+        })
+        .collect();
+    assert_eq!(transactions.len(), 9);
+    assert!(transactions
+        .iter()
+        .all(|tx| tx.input[1].script_sig.len() == 46));
+    let weights: Vec<usize> = transactions
+        .iter()
+        .map(|tx| tx.weight().to_wu() as usize)
+        .collect();
+    let hex_bytes = |value: &serde_json::Value| value.as_str().unwrap().len() / 2;
+    check_readme_metrics(
+        [
+            (
+                "binohash_pinning_skip_lock",
+                hex_bytes(&fixture["anchor_script_pubkey_hex"]),
+            ),
+            (
+                "binohash_pinning_skip_redeem",
+                hex_bytes(&fixture["anchor_redeem_script_hex"]),
+            ),
+            (
+                "binohash_pinning_skip_scriptsig",
+                transactions[0].input[1].script_sig.len(),
+            ),
+            (
+                "binohash_pinning_skip_weight_min",
+                *weights.iter().min().unwrap(),
+            ),
+            (
+                "binohash_pinning_skip_weight_max",
+                *weights.iter().max().unwrap(),
+            ),
+        ]
+        .into_iter()
+        .map(|(key, value)| Metric {
+            readme: "src/introspection/README.md",
+            key,
+            value,
+        })
+        .collect(),
+    );
+}
+
+#[test]
 fn binohash_four_mode_core_report_metrics_are_current() {
     let report: serde_json::Value =
         serde_json::from_str(include_str!("data/binohash-four-mode-pinning-v30.3.json")).unwrap();

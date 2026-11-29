@@ -62,7 +62,9 @@ The complete legacy spend is 439 stripped and total bytes, 1,756 WU, and
 items, zero hint items, and zero serialized witness
 bytes**. All four signature items coexist at script entry. The script has 15
 static non-push opcodes, including the three separators. Its opcode-level
-combined main-plus-alt-stack bound is five items for this input shape; an
+combined main-plus-alt-stack bound is six items for this input shape: the
+first size check holds four signatures, the `OP_SIZE` result, and the pushed
+size target 71 before `OP_EQUALVERIFY` consumes the latter two items. An
 instrumented Core stack peak and executed-opcode count were not measured.
 The separate funding transaction is 2,310 stripped bytes, 2,315 total bytes,
 9,245 WU, and 2,312 vbytes. Neither funding size nor its fee is folded into

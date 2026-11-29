@@ -12,6 +12,7 @@ use bitcoin::{
     transaction, Amount, OutPoint, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid, Witness,
 };
 use bitcoin_lab::introspection::binohash::{binohash_digest, push_data};
+use bitcoin_lab::support::provenance;
 use bitcoin_lab::support::script::{script, ScriptCompilation};
 use serde_json::{json, Value};
 use std::str::FromStr;
@@ -95,6 +96,7 @@ fn signature_script_sig(
 }
 
 fn generate(funding: Txid, destination: ScriptBuf) -> Value {
+    let compiler = provenance::compiler().expect("embedded compiler provenance");
     let secp = Secp256k1::new();
     let pool_keys: [SecretKey; 2] = [
         SecretKey::from_slice(&[11; 32]).unwrap(),
@@ -228,6 +230,9 @@ fn generate(funding: Txid, destination: ScriptBuf) -> Value {
             signature_script_sig(&wrong_size_puzzles, choices, &redeem);
         return json!({
             "experiment": "binohash-two-round-subsets",
+            "compiler": {"name": compiler.name, "version": compiler.version,
+                         "source": compiler.source, "commit": compiler.commit,
+                         "policy": "ScriptCompilation::compile_with_policy"},
             "funding_txid": funding.to_string(),
             "input_value_sat": INPUT_VALUE,
             "fee_sat": FEE,
