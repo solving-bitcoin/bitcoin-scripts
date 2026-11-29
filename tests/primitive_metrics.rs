@@ -17263,13 +17263,20 @@ fn binohash_appendix_b_resource_metrics_are_current() {
         report["available_interpreter"]["commit"],
         provenance::interpreter().unwrap().commit
     );
-    assert_eq!(report["interpreter_executed"], false);
+    assert_eq!(report["interpreter_executed"], true);
     for config in report["configurations"].as_array().unwrap() {
         let t = config["t"].as_u64().unwrap();
         assert_eq!(config["static_profile_input_items"], 0);
         assert_eq!(config["static_profile_hint_items"], 0);
         assert_eq!(config["required_legacy_entry_items"], 1 + 3 * t);
         assert_eq!(config["required_legacy_auxiliary_hint_items"], 2 * t);
+        assert_eq!(config["strict_diagnostic_entry_items"], 1 + 3 * t);
+        assert_eq!(config["strict_diagnostic_auxiliary_hint_items"], 2 * t);
+        let n = config["n"].as_u64().unwrap();
+        assert_eq!(
+            config["strict_diagnostic_combined_stack_peak"],
+            2 * n + 3 * t + 3
+        );
     }
     let row = report["configurations"]
         .as_array()
