@@ -36,9 +36,10 @@ The report records the compiler and interpreter identities resolved from the
 `Cargo.lock` embedded in the generator build. For every profiled configuration,
 the strict diagnostic supplies all `1 + 3t` caller items with matching HASH160
 openings. Because `OP_CHECKMULTISIG` is disabled in the repository's tapscript
-executor, it replaces only that terminal opcode with clean-stack checks and
-drops for the exact `N`, puzzle key, selected pubkeys, `M`, puzzle signature,
-selected signatures, and empty dummy. These executions measure the combined
+executor, each profiled run replaces only that terminal opcode with clean-stack
+drops. A separate `n=3,t=2` regression checks the exact `N`, puzzle key,
+selected pubkeys, `M`, puzzle signature, selected signatures, and empty dummy.
+The profiled runs measure the combined
 main-plus-alt-stack peak while retaining the exact policy-produced locking
 prefix. They reproduce the stack route, not legacy signature execution,
 consensus validation, or a complete spend.
@@ -93,7 +94,7 @@ For `t=8`, each round contains `31n` bytes of nine-byte signature and
 bytes at `n=120` and 262 bytes at `n=147/151` include the puzzle public key,
 selection code, constants, the stack correction, and whole-script optimizer
 effects. Larger pool indices cross Script number encoding boundaries. The paper's expression is
-an approximation; the measured delta changes sign across those boundaries.
+an approximation; the measured delta grows across those boundaries.
 The `n=10,t=5` row is an illustrative fragment, so the paper's `t=8` byte
 formula is not applied to it. The 109-opcode Core charge for `t=8` includes
 nine pubkey charges added at `OP_CHECKMULTISIG`; counting only 100 serialized

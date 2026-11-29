@@ -31,10 +31,11 @@ items per round: one puzzle signature, `t` indices, and `2t` auxiliary
 pubkey/preimage hints. This is 16 items with 10 hints for `t=5`, or 25 items
 with 16 hints for `t=8`; all would coexist at entry. They are scriptSig data,
 not SegWit witness items. With matching HASH160 openings and the terminal
-`OP_CHECKMULTISIG` replaced by clean-stack checks and drops, strict execution
+`OP_CHECKMULTISIG` replaced by clean-stack drops, strict execution
 measures combined peaks of 38/267/321/329 for `n=10/120/147/151`. The report
 therefore marks interpreter execution true. The [implementation README](../../research/binohash-appendix-b-resources/README.md)
 defines the cost boundary and Core opcode accounting. The diagnostic locally
-reproduces stack selection and cleanup, but does not execute legacy ECDSA,
+reproduces stack selection and cleanup; a separate `n=3,t=2` regression checks
+the exact pre-multisig operand order. Neither executes legacy ECDSA,
 classify deployment, serialize unlocking data, or establish a complete
 transaction or full protocol margin under [OP-011](../open-problems.md#op-011--reproduce-binohash).

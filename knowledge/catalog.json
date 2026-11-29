@@ -8408,7 +8408,7 @@
         "stack-routing",
         "signature-size-constraint"
       ],
-      "security": "Deterministic DER-shaped signatures and static-profile hash values are placeholders. Strict diagnostics use matching HASH160 openings and verify the exact terminal stack order after replacing the disabled tapscript CHECKMULTISIG with clean-stack checks and drops. No actual signing, spend, pinning, two-round composition, or collision-security claim is made.",
+      "security": "Deterministic DER-shaped signatures and static-profile hash values are placeholders. Strict per-row diagnostics use matching HASH160 openings and replace the disabled tapscript CHECKMULTISIG with clean-stack drops; a separate n=3,t=2 regression checks the exact terminal stack order. No actual signing, spend, pinning, two-round composition, or collision-security claim is made.",
       "stack_contract": "Stack-corrected Appendix B.1 fragment. The printed pre-loop multisig dummy shifts the first selector onto a hash; the generator instead parks t selected signatures on the alt stack, inserts the dummy below them, and restores them. The locking-script-only byte profile supplies zero input/hint items. Each strict diagnostic supplies all 1+3t coexisting Appendix B.2 legacy script-entry items: one puzzle signature operand, t index data items, and 2t auxiliary hints (t selected pubkeys plus t preimages). These are scriptSig data, not SegWit witness items. Measured combined peaks are 38/267/321/329 at n=10/120/147/151. Legacy CHECKMULTISIG execution remains untested.",
       "configurations": [
         {
@@ -8436,7 +8436,7 @@
             "required_legacy_preimage_hint_items": 8,
             "required_legacy_auxiliary_hint_items": 16
           },
-          "includes": "fragment-only: static stack-corrected Appendix B.1 single-round locking script after compile_with_policy; embeds placeholder DER-shaped signatures and hash values, selection and hash-check code, 2t alt-stack operations that insert the multisig dummy below selected signatures, puzzle size check and terminal CHECKMULTISIG; byte metric excludes caller pushes; strict diagnostic supplies all 25 caller items including 16 auxiliary hints with matching openings and replaces only CHECKMULTISIG with clean-stack checks and drops; excludes unlocking serialization, pinning, second round, transaction and legacy signature execution",
+          "includes": "fragment-only: static stack-corrected Appendix B.1 single-round locking script after compile_with_policy; embeds placeholder DER-shaped signatures and hash values, selection and hash-check code, 2t alt-stack operations that insert the multisig dummy below selected signatures, puzzle size check and terminal CHECKMULTISIG; byte metric excludes caller pushes; strict diagnostic supplies all 25 caller items including 16 auxiliary hints with matching openings and replaces only CHECKMULTISIG with clean-stack drops; a separate n=3,t=2 regression checks exact terminal operands; excludes unlocking serialization, pinning, second round, transaction and legacy signature execution",
           "script_bytes": 3966,
           "witness_bytes": null,
           "witness_bytes_max": null,
@@ -8456,7 +8456,7 @@
         "The generated layout corrects a structurally failing dummy placement in the printed Appendix B.1 listing and is not a byte-for-byte reproduction",
         "Static locking-script measurement does not establish a valid signature, transaction, or consensus verdict",
         "The Core CHECKMULTISIG pubkey charge is conditional on reaching that opcode and is not an observed trace",
-        "Strict diagnostics replace CHECKMULTISIG with clean-stack checks and drops, so they do not establish legacy ECDSA execution or a consensus verdict",
+        "Strict diagnostics replace CHECKMULTISIG with clean-stack drops, and a separate small regression checks terminal operand order; neither establishes legacy ECDSA execution or a consensus verdict",
         "All Appendix B.2 caller items and hints coexist in the measured isolated peaks, but unlocking serialization and full two-round protocol cost remain unmeasured"
       ],
       "open_problems": [

@@ -81,7 +81,8 @@ nine-key `OP_CHECKMULTISIG` executes.
 Appendix B.2 requires 25 legacy caller items at `t=8`, including 16
 auxiliary pubkey/preimage hints. The strict diagnostic supplies all 25 and
 measures a 267-item combined peak with matching openings, but replaces the
-disabled tapscript `OP_CHECKMULTISIG` with clean-stack checks and drops. Its
+disabled tapscript `OP_CHECKMULTISIG` with clean-stack drops. A separate small
+regression checks the exact pre-multisig operand order. Its
 signatures remain placeholders and no complete legacy spend is built; these are not
 two-round protocol costs or a consensus verdict.
 

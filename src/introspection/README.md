@@ -98,7 +98,8 @@ Appendix B.2 requires 25 coexisting legacy script-entry data items at
 `t=8`, including 16 auxiliary pubkey/preimage hints. The strict diagnostic
 supplies all 25 items with matching openings and measures a 267-item combined
 main-plus-alt-stack peak after replacing only the disabled tapscript
-`OP_CHECKMULTISIG` with clean-stack checks and drops. Execution remains
+`OP_CHECKMULTISIG` with clean-stack drops; a separate small regression checks
+the exact pre-multisig operand order. Execution remains
 `unclassified`; no legacy signature or complete spend is validated.
 
 The focused tests cover opcode-boundary deletion, subset-dependent digests,
