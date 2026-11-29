@@ -8,6 +8,12 @@
     "version": "30.3",
     "version_string": "Bitcoin Core daemon version v30.3.0 bitcoind"
   },
+  "compiler": {
+    "commit": "124b561ed75ac3ec4c6ad99207d8dcdd3bc67180",
+    "name": "bitcoin-script",
+    "source": "git+https://github.com/BitVM/rust-bitcoin-script#124b561ed75ac3ec4c6ad99207d8dcdd3bc67180",
+    "version": "0.4.0"
+  },
   "controls": {
     "invalid_ecdsa": {
       "consensus": {
@@ -54,6 +60,12 @@
   "experiment": "funded-binohash-der-size-grind",
   "fixture": {
     "attempts": 188,
+    "compiler": {
+      "commit": "124b561ed75ac3ec4c6ad99207d8dcdd3bc67180",
+      "name": "bitcoin-script",
+      "source": "git+https://github.com/BitVM/rust-bitcoin-script#124b561ed75ac3ec4c6ad99207d8dcdd3bc67180",
+      "version": "0.4.0"
+    },
     "digest_hex": "380ce2d8ddcdc5f8ad06888fe68fff5a3917d3ca78d50deafd5e9970eb652c55",
     "experiment": "binohash-der-size-grind",
     "fee_sat": 10000,
@@ -63,6 +75,7 @@
     "input_value_sat": 1000000,
     "locking_script_bytes": 23,
     "locking_script_hex": "a914d370f2ee82b36dd73e3563e9e21abbca085221d687",
+    "locking_static_non_push_opcodes": 2,
     "max_attempts": 10000,
     "nonce_derivation": "SHA256(seed || counter_le32), supplied to secp256k1 RFC6979 noncedata",
     "other_counter": 0,

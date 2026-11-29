@@ -6,6 +6,8 @@ import json
 import subprocess
 import sys
 import tempfile
+import tomllib
+from functools import lru_cache
 from pathlib import Path
 
 from core_regtest import RELEASE, ROOT, START_TIME, Node, RPCError, core_binary, transaction
@@ -15,6 +17,32 @@ GENERATOR = "binohash_der_size_grind"
 ZERO_TXID = "00" * 32
 INPUT_VALUE = 1_000_000
 FUNDING_FEE = 10_000
+
+
+@lru_cache(maxsize=1)
+def resolved_compiler_from_lockfile():
+    lockfile = tomllib.loads((ROOT / "Cargo.lock").read_text())
+    packages = [row for row in lockfile["package"] if row.get("name") == "bitcoin-script"]
+    if len(packages) != 1:
+        return None
+    package = packages[0]
+    source = package.get("source", "")
+    return {"name": package["name"], "version": package["version"],
+            "source": source, "commit": source.rpartition("#")[2]}
+
+
+def compiler_identity_valid(compiler):
+    if not isinstance(compiler, dict) or compiler.get("name") != "bitcoin-script":
+        return False
+    source = compiler.get("source")
+    commit = compiler.get("commit")
+    version = compiler.get("version")
+    return (isinstance(version, str) and bool(version) and
+            isinstance(source, str) and source.startswith("git+") and
+            isinstance(commit, str) and len(commit) == 40 and
+            all(c in "0123456789abcdef" for c in commit) and
+            source.rpartition("#")[2] == commit and
+            compiler == resolved_compiler_from_lockfile())
 
 
 def generate(txid, destination):
@@ -69,7 +97,9 @@ def run(node, report):
             template["funding_txid"] != ZERO_TXID or
             template["target_signature_bytes"] != 70 or
             template["sighash_flag_hex"] != "01" or
-            template["seed_hex"] != "5a" * 32):
+            template["seed_hex"] != "5a" * 32 or
+            not compiler_identity_valid(template.get("compiler")) or
+            template["locking_static_non_push_opcodes"] != 2):
         raise RuntimeError("DER-size fixture template changed")
 
     hashes = node.rpc("generatetoaddress", 101, address)
@@ -89,10 +119,12 @@ def run(node, report):
     fixture = generate(funding["txid"], destination)
     for key in ("experiment", "input_value_sat", "fee_sat", "sighash_flag_hex",
                 "seed_hex", "target_signature_bytes", "max_attempts",
-                "redeem_script_hex", "locking_script_hex"):
+                "redeem_script_hex", "locking_script_hex", "compiler",
+                "locking_static_non_push_opcodes"):
         if fixture[key] != template[key]:
             raise RuntimeError(f"Funding altered fixed script or search parameters: {key}")
     report["fixture"] = fixture
+    report["compiler"] = fixture["compiler"]
     report["controls"] = {}
     for name, reason in (("invalid_size", "Script failed an OP_EQUALVERIFY operation"),
                          ("invalid_ecdsa", "Script evaluated without error but finished with a false/empty top stack element")):
@@ -122,6 +154,8 @@ def report_passed(report):
         if ("infrastructure_error" in report or report["schema_version"] != 1 or
                 report["experiment"] != "funded-binohash-der-size-grind" or
                 report["bitcoin_core"]["commit"] != RELEASE["commit"] or
+                not compiler_identity_valid(fixture.get("compiler")) or
+                report["compiler"] != fixture["compiler"] or
                 fixture["seed_hex"] != "5a" * 32 or
                 fixture["target_signature_bytes"] != 70 or
                 fixture["sighash_flag_hex"] != "01" or
@@ -134,6 +168,7 @@ def report_passed(report):
                 len(bytes.fromhex(fixture["wrong_ecdsa_signature_hex"])) != 70 or
                 fixture["good_signature_hex"][-2:] != "01" or
                 fixture["locking_script_bytes"] != 23 or
+                fixture["locking_static_non_push_opcodes"] != 2 or
                 fixture["redeem_script_bytes"] != 39 or
                 fixture["redeem_static_non_push_opcodes"] != 3 or
                 fixture["redeem_script_bytes"] != len(bytes.fromhex(fixture["redeem_script_hex"])) or
