@@ -7949,6 +7949,71 @@
       ]
     },
     {
+      "id": "introspection/binohash-der-size-grind",
+      "name": "Binohash exact DER-size nonce probe",
+      "class": "introspection/transaction",
+      "summary": "Finds a 70-byte legacy ECDSA signature for one fixed transaction digest by deterministic nonce-data search and validates size and ECDSA controls against Bitcoin Core.",
+      "status": "experimental",
+      "evidence": "differentially-validated",
+      "execution": "policy-validated",
+      "as_of": "2026-11-09",
+      "knowledge_page": "knowledge/primitives/binohash-der-size-grind.md",
+      "implementation": "examples/binohash_der_size_grind.rs",
+      "documentation": "research/binohash-der-size-grind/README.md",
+      "tests": [
+        "examples/binohash_der_size_grind.rs",
+        "tools/binohash_der_size_grind_regtest.py",
+        "tools/test_binohash_der_size_grind_regtest.py"
+      ],
+      "references": [
+        "binohash-paper",
+        "bitcoin-core-interpreter",
+        "rust-bitcoin-0.32.102"
+      ],
+      "techniques": [],
+      "security": "One fixed-digest, public-key and public-seed nonce-size probe. It does not establish Binohash pinning, two-round grind, collision resistance, or one-time-key secrecy.",
+      "stack_contract": "Legacy P2SH scriptSig pushes one DER-plus-sighash signature and the redeemScript; the redeemScript consumes the signature, checks exact size, and ends in CHECKSIG truth.",
+      "configurations": [
+        {
+          "id": "fixed-digest-70-byte-core-v30.3",
+          "label": "Deterministic 70-byte signature-size search with valid and invalid Core spends",
+          "parameters": {
+            "bitcoin_core_commit": "49faec4f87f5cd19c88db01a82e5c68b087c8227",
+            "seed_hex": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+            "target_signature_bytes": 70,
+            "attempts": 188,
+            "redeem_script_bytes": 39,
+            "redeem_static_non_push_opcodes": 3,
+            "p2sh_scriptpubkey_static_non_push_opcodes": 2,
+            "complete_transaction_bytes": 205,
+            "complete_transaction_weight_wu": 820,
+            "script_sig_bytes": 111,
+            "hint_items": 0,
+            "witness_items": 0,
+            "policy_result": "accepted"
+          },
+          "includes": "complete-transaction: confirmed P2SH prevout, one input, one output, full scriptSig, fixed-digest nonce search, and Core consensus/policy verdicts; script_bytes and static_non_push_opcodes both describe the 23-byte P2SH scriptPubKey; the 39-byte redeemScript and its three static non-push opcodes are separate parameters; excludes funding transaction, Binohash subset selection, pinning, second round, and Script digest extraction",
+          "script_bytes": 23,
+          "witness_bytes": 0,
+          "witness_bytes_max": 0,
+          "max_stack_items": null,
+          "executed_opcodes": null,
+          "static_non_push_opcodes": 2,
+          "validation_weight": null,
+          "setup_script_bytes": null,
+          "per_use_script_bytes": null,
+          "metric_keys": ["binohash_der_lock"],
+          "evidence": "differentially-validated",
+          "execution": "policy-validated"
+        }
+      ],
+      "limitations": [
+        "Low-work single-signature size probe; no subset or two-round protocol",
+        "Public test key and seed; no secrecy or collision-security claim"
+      ],
+      "open_problems": ["OP-011"]
+    },
+    {
       "id": "introspection/binohash-two-round-subsets",
       "name": "Binohash reduced two-round subset composition",
       "class": "introspection/transaction",
@@ -7979,24 +8044,15 @@
           "label": "Two ordered one-of-two legacy signature-pool rounds",
           "parameters": {
             "bitcoin_core_commit": "49faec4f87f5cd19c88db01a82e5c68b087c8227",
-            "selected_indices": [
-              0,
-              1
-            ],
-            "round_candidate_counts": [
-              1,
-              2
-            ],
+            "selected_indices": [0, 1],
+            "round_candidate_counts": [1, 2],
             "pool_variant_attempts": 12,
             "funding_template_attempts": 92,
             "target_puzzle_signature_bytes": 71,
             "redeem_script_bytes": 454,
             "complete_transaction_bytes": 744,
             "complete_transaction_weight_wu": 2976,
-            "script_sig_bytes": [
-              2,
-              605
-            ],
+            "script_sig_bytes": [2, 605],
             "hint_items": 0,
             "witness_items": 0,
             "policy_result": "rejected: Signature is found in scriptCode"
@@ -8010,9 +8066,7 @@
           "validation_weight": null,
           "setup_script_bytes": null,
           "per_use_script_bytes": null,
-          "metric_keys": [
-            "binohash_two_round_lock"
-          ],
+          "metric_keys": ["binohash_two_round_lock"],
           "evidence": "differentially-validated",
           "execution": "consensus-validated"
         }
@@ -8021,9 +8075,7 @@
         "Default relay policy rejects embedded signatures under CONST_SCRIPTCODE",
         "Selectors are consumed and no authenticated indices are exported"
       ],
-      "open_problems": [
-        "OP-011"
-      ]
+      "open_problems": ["OP-011"]
     },
     {
       "id": "introspection/binohash-legacy-core",
@@ -8149,27 +8201,14 @@
           "label": "Four ordered legacy sighash size checks in one funded bare-script spend",
           "parameters": {
             "bitcoin_core_commit": "49faec4f87f5cd19c88db01a82e5c68b087c8227",
-            "flags_hex": [
-              "82",
-              "02",
-              "81",
-              "01"
-            ],
+            "flags_hex": ["82", "02", "81", "01"],
             "target_signature_bytes": 71,
-            "deterministic_search_attempts": [
-              6,
-              3,
-              2,
-              1
-            ],
+            "deterministic_search_attempts": [6, 3, 2, 1],
             "transaction_inputs": 2,
             "transaction_outputs": 2,
             "complete_transaction_weight_wu": 1756,
             "complete_transaction_bytes": 439,
-            "script_sig_bytes": [
-              2,
-              288
-            ],
+            "script_sig_bytes": [2, 288],
             "hint_items": 0,
             "witness_items": 0,
             "policy_result": "rejected: bad-txns-nonstandard-inputs"
@@ -8287,10 +8326,7 @@
             "witness_items": 0,
             "policy_result": "rejected: Signature is found in scriptCode",
             "nonminimal_puzzle_push_weight_wu": 2912,
-            "nonminimal_puzzle_push_script_sig_bytes": [
-              2,
-              589
-            ],
+            "nonminimal_puzzle_push_script_sig_bytes": [2, 589],
             "alternate_same_prevout_consensus_valid": true,
             "nonminimal_push_policy_result": "rejected: Data push larger than necessary"
           },
@@ -8354,15 +8390,8 @@
             "n": 3,
             "t": 2,
             "preimage_bytes": 16,
-            "pool_tags": [
-              1,
-              2,
-              4
-            ],
-            "representative_pair": [
-              0,
-              2
-            ],
+            "pool_tags": [1, 2, 4],
+            "representative_pair": [0, 2],
             "witness_data_items": 4,
             "hint_items": 0
           },
@@ -11942,16 +11971,7 @@
             "t": 8,
             "preimage_bytes": 32,
             "index_rule": "canonical-in-range-strictly-increasing",
-            "indices": [
-              0,
-              4,
-              9,
-              13,
-              17,
-              21,
-              25,
-              31
-            ]
+            "indices": [0, 4, 9, 13, 17, 21, 25, 31]
           },
           "includes": "fragment-only: final policy-produced locking verifier and serialized 16-item data witness, including input checks, commitment checks, cleanup and terminal true; zero hint items; strict local tapscript execution",
           "script_bytes": 914,
@@ -37133,150 +37153,6 @@
       "open_problems": [
         "OP-001",
         "OP-002"
-      ]
-    },
-    {
-      "id": "introspection/binohash-appendix-b-resources",
-      "name": "Binohash Appendix B single-round static resources",
-      "class": "introspection/transaction",
-      "summary": "Measures policy-produced bytes and conditional Core opcode charges for the paper's Appendix B.1 single-round locking script at several pool sizes.",
-      "status": "experimental",
-      "evidence": "locally-reproduced",
-      "execution": "unclassified",
-      "as_of": "2026-11-09",
-      "knowledge_page": "knowledge/primitives/binohash-appendix-b-resources.md",
-      "implementation": "examples/binohash_appendix_b_resources.rs",
-      "documentation": "research/binohash-appendix-b-resources/README.md",
-      "tests": [
-        "examples/binohash_appendix_b_resources.rs",
-        "tests/primitive_metrics.rs"
-      ],
-      "references": [
-        "binohash-paper",
-        "bitcoin-core-interpreter"
-      ],
-      "techniques": [
-        "stack-routing",
-        "signature-size-constraint"
-      ],
-      "security": "Deterministic DER-shaped signatures and hash values are placeholders. No actual signing, opening, spend, pinning, two-round composition, or collision-security claim is made.",
-      "stack_contract": "Locking-script-only Appendix B.1 fragment. Static measurement supplies zero input/hint items. Appendix B.2 requires 1+3t coexisting legacy script-entry items: one puzzle signature operand, t index data items, and 2t auxiliary hints (t selected pubkeys plus t preimages). These are scriptSig data, not SegWit witness items. Terminal CHECKMULTISIG boolean and clean-stack status are untested.",
-      "configurations": [
-        {
-          "id": "n120-t8-single-round-static",
-          "label": "Policy-compiled Appendix B.1 single-round n=120 t=8",
-          "parameters": {
-            "pool_signatures": 120,
-            "selected_signatures": 8,
-            "rounds": 1,
-            "embedded_signature_bytes_with_pushes": 1200,
-            "embedded_hash_bytes_with_pushes": 2520,
-            "static_non_push_opcodes": 84,
-            "core_opcode_charge_if_multisig_reached": 93,
-            "paper_estimated_single_round_bytes": 3964,
-            "actual_minus_estimate_bytes": -14,
-            "witness_items": 0,
-            "hint_items": 0,
-            "static_profile_input_items": 0,
-            "required_legacy_entry_items": 25,
-            "required_legacy_puzzle_signature_items": 1,
-            "required_legacy_index_items": 8,
-            "required_legacy_pubkey_hint_items": 8,
-            "required_legacy_preimage_hint_items": 8,
-            "required_legacy_auxiliary_hint_items": 16
-          },
-          "includes": "fragment-only: static Appendix B.1 single-round locking script after compile_with_policy; embeds placeholder DER-shaped signatures and hash values, selection and hash-check code, puzzle size check and terminal CHECKMULTISIG; supplies zero input and hint items; required 25 caller items including 16 auxiliary hints are excluded; excludes unlocking data, witness serialization, pinning, second round, transaction and execution",
-          "script_bytes": 3950,
-          "witness_bytes": null,
-          "witness_bytes_max": null,
-          "max_stack_items": null,
-          "executed_opcodes": null,
-          "static_non_push_opcodes": 84,
-          "validation_weight": null,
-          "setup_script_bytes": null,
-          "per_use_script_bytes": null,
-          "metric_keys": [
-            "binohash_appendix_b_n120_lock",
-            "binohash_appendix_b_n120_static_ops"
-          ]
-        }
-      ],
-      "limitations": [
-        "Static locking-script measurement does not establish a valid signature, transaction, or consensus verdict",
-        "The Core CHECKMULTISIG pubkey charge is conditional on reaching that opcode and is not an observed trace",
-        "Appendix B.2 caller item/hint counts are analytic; no unlocking serialization, combined stack peak, or full two-round protocol cost is measured"
-      ],
-      "open_problems": [
-        "OP-011"
-      ]
-    },
-    {
-      "id": "introspection/binohash-der-size-grind",
-      "name": "Binohash exact DER-size nonce probe",
-      "class": "introspection/transaction",
-      "summary": "Finds a 70-byte legacy ECDSA signature for one fixed transaction digest by deterministic nonce-data search and validates size and ECDSA controls against Bitcoin Core.",
-      "status": "experimental",
-      "evidence": "differentially-validated",
-      "execution": "policy-validated",
-      "as_of": "2026-11-09",
-      "knowledge_page": "knowledge/primitives/binohash-der-size-grind.md",
-      "implementation": "examples/binohash_der_size_grind.rs",
-      "documentation": "research/binohash-der-size-grind/README.md",
-      "tests": [
-        "examples/binohash_der_size_grind.rs",
-        "tools/binohash_der_size_grind_regtest.py",
-        "tools/test_binohash_der_size_grind_regtest.py"
-      ],
-      "references": [
-        "binohash-paper",
-        "bitcoin-core-interpreter",
-        "rust-bitcoin-0.32.102"
-      ],
-      "techniques": [],
-      "security": "One fixed-digest, public-key and public-seed nonce-size probe. It does not establish Binohash pinning, two-round grind, collision resistance, or one-time-key secrecy.",
-      "stack_contract": "Legacy P2SH scriptSig pushes one DER-plus-sighash signature and the redeemScript; the redeemScript consumes the signature, checks exact size, and ends in CHECKSIG truth.",
-      "configurations": [
-        {
-          "id": "fixed-digest-70-byte-core-v30.3",
-          "label": "Deterministic 70-byte signature-size search with valid and invalid Core spends",
-          "parameters": {
-            "bitcoin_core_commit": "49faec4f87f5cd19c88db01a82e5c68b087c8227",
-            "seed_hex": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
-            "target_signature_bytes": 70,
-            "attempts": 188,
-            "redeem_script_bytes": 39,
-            "redeem_static_non_push_opcodes": 3,
-            "p2sh_scriptpubkey_static_non_push_opcodes": 2,
-            "complete_transaction_bytes": 205,
-            "complete_transaction_weight_wu": 820,
-            "script_sig_bytes": 111,
-            "hint_items": 0,
-            "witness_items": 0,
-            "policy_result": "accepted"
-          },
-          "includes": "complete-transaction: confirmed P2SH prevout, one input, one output, full scriptSig, fixed-digest nonce search, and Core consensus/policy verdicts; script_bytes and static_non_push_opcodes both describe the 23-byte P2SH scriptPubKey; the 39-byte redeemScript and its three static non-push opcodes are separate parameters; excludes funding transaction, Binohash subset selection, pinning, second round, and Script digest extraction",
-          "script_bytes": 23,
-          "witness_bytes": 0,
-          "witness_bytes_max": 0,
-          "max_stack_items": null,
-          "executed_opcodes": null,
-          "static_non_push_opcodes": 2,
-          "validation_weight": null,
-          "setup_script_bytes": null,
-          "per_use_script_bytes": null,
-          "metric_keys": [
-            "binohash_der_lock"
-          ],
-          "evidence": "differentially-validated",
-          "execution": "policy-validated"
-        }
-      ],
-      "limitations": [
-        "Low-work single-signature size probe; no subset or two-round protocol",
-        "Public test key and seed; no secrecy or collision-security claim"
-      ],
-      "open_problems": [
-        "OP-011"
       ]
     }
   ]
