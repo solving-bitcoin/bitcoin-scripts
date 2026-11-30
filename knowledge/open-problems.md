@@ -625,9 +625,13 @@ legacy signatures or establish a consensus verdict. The static-profile values
 are deterministic placeholder data. The diagnostic and static policy-produced
 scripts have equal byte/opcode counts at each row but different literal hash
 bytes; a separate distinct-opening nonzero-selector regression checks the
-pre-multisig signature subset. A distinct-key pinned Core fixture needs a
-test-only puzzle-signature size matching an actual DER-plus-sighash item;
-this profile's fixed 55-byte size does not supply such a verdict. The acceptance criterion for
+pre-multisig signature subset. A [pinned Core fixture](../tests/data/binohash-appendix-b-legacy-order-v30.3.json)
+uses a test-only 72-byte puzzle-signature size check and real distinct keys:
+Core accepts the selected A,C spend in a block and rejects a swapped-key
+control. Default policy rejects the valid spend under `CONST_SCRIPTCODE`.
+This one `n=3,t=2` instance is `differentially-validated` and
+`consensus-validated`; the profiled 55-byte puzzle and larger rows remain
+`unclassified`. The acceptance criterion for
 the remaining resource gap is a complete two-round signed spend with exact
 locking bytes, unlocking serialization, full composed stack peak, Core opcode
 charge and consensus/policy verdicts.

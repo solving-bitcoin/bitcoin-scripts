@@ -4,8 +4,8 @@ The [static generator](../../examples/binohash_appendix_b_resources.rs) follows
 the paper's Appendix B.1 single-round construction with a stack correction and
 compiles it through the repository's script policy. The [checked report](../../tests/data/binohash-appendix-b-resources.json)
 records `n=10,t=5` and `n=120/147/151,t=8`. Evidence is
-`locally-reproduced` for serialized sizes and static opcode counts; execution
-is `unclassified`.
+`locally-reproduced` for serialized sizes and static opcode counts; those
+profiled configurations remain `unclassified`.
 
 The printed Appendix pushes the multisig dummy above the embedded pools, so
 its first selector roll reaches a 20-byte hash instead of the caller's index.
@@ -48,9 +48,14 @@ defines the cost boundary and Core opcode accounting. The diagnostic locally
 reproduces stack selection and cleanup; one `n=3,t=2` zero-selector regression
 checks the exact pre-multisig operand order, another checks distinct openings
 with a nonzero selector, and `n=4,t=3` covers all 24 shrinking-pool selector
-paths. A distinct-key pinned Core fixture would require a test-only size check
-matching an actual puzzle DER-plus-sighash item instead of the measured
-generator's fixed 55 bytes. No Core consensus or relay-policy verdict is
-claimed by this profile. These results do not classify deployment, serialize unlocking data, or
-establish a complete transaction or full protocol margin under
+paths. A separate [pinned Core report](../../tests/data/binohash-appendix-b-legacy-order-v30.3.json)
+validates one funded legacy P2SH `n=3,t=2` spend with distinct pool keys and
+selected signatures A,C. Bitcoin Core v30.3 accepts it in a block and rejects
+the swapped-key control. That size-adjusted instance is
+`differentially-validated` and `consensus-validated`; its 72-byte puzzle
+signature, 362-byte redeemScript, 528-byte Binohash scriptSig, and 2,668-WU
+transaction do not validate the profiled 55-byte puzzle. Default policy
+rejects the valid spend under `CONST_SCRIPTCODE`. The static rows do not
+classify deployment, serialize unlocking data, or establish a complete
+transaction or full protocol margin under
 [OP-011](../open-problems.md#op-011--reproduce-binohash).

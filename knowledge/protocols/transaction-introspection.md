@@ -90,10 +90,13 @@ the disabled tapscript `OP_CHECKMULTISIG` with clean-stack drops. The diagnostic
 is a separate policy-compiled instantiation with equal byte/opcode counts to
 the static placeholder script but different literal hash bytes. Nonzero-selector
 regressions check the pre-multisig signature subset. Its signatures remain
-placeholders; a distinct-key Core fixture would require a test-only puzzle
-size matching an actual DER-plus-sighash signature. No complete legacy spend
-is established by this profile; these are not
-two-round protocol costs or a consensus verdict.
+placeholders. A separate [pinned Core fixture](../../tests/data/binohash-appendix-b-legacy-order-v30.3.json)
+uses real signatures and distinct keys in a funded `n=3,t=2` P2SH spend;
+Core accepts selected A,C and rejects a swapped-key control. Its test-only
+72-byte puzzle-size check does not validate the profiled 55-byte puzzle or
+the larger configurations. Default policy rejects the accepted spend under
+`CONST_SCRIPTCODE`. These are not two-round protocol costs or a verdict for
+the complete construction.
 
 The [raw sighash-byte census](../primitives/binohash-sighash-flags.md)
 confirms that 256 byte values can be signed under legacy consensus while

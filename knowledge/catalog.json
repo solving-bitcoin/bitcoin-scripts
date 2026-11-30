@@ -8398,6 +8398,10 @@
       "documentation": "research/binohash-appendix-b-resources/README.md",
       "tests": [
         "examples/binohash_appendix_b_resources.rs",
+        "examples/binohash_appendix_b_legacy_order.rs",
+        "tools/binohash_appendix_b_legacy_order_regtest.py",
+        "tools/test_binohash_appendix_b_legacy_order_regtest.py",
+        "tests/data/binohash-appendix-b-legacy-order-v30.3.json",
         "tests/primitive_metrics.rs"
       ],
       "references": [
@@ -8408,7 +8412,7 @@
         "stack-routing",
         "signature-size-constraint"
       ],
-      "security": "Deterministic DER-shaped signatures and static-profile hash values are placeholders. Strict per-row diagnostics use distinct matching HASH160 openings and replace the disabled tapscript CHECKMULTISIG with clean-stack drops; n=3,t=2 and n=4,t=3 regressions check distinct nonzero selections and terminal signature routing. No actual signing, spend, pinning, two-round composition, or collision-security claim is made.",
+      "security": "Deterministic DER-shaped signatures and static-profile hash values are placeholders. Strict per-row diagnostics use distinct matching HASH160 openings and replace the disabled tapscript CHECKMULTISIG with clean-stack drops; n=3,t=2 and n=4,t=3 regressions check distinct nonzero selections and terminal signature routing. A separate size-adjusted n=3,t=2 funded legacy P2SH fixture executes real signatures with distinct selected keys in pinned Bitcoin Core v30.3, but does not establish the profiled 55-byte puzzle, pinning, two-round composition, or collision security.",
       "stack_contract": "Stack-corrected Appendix B.1 fragment. The printed pre-loop multisig dummy shifts the first selector onto a hash; the generator instead parks t selected signatures on the alt stack, inserts the dummy below them, and restores them. In round i, the i already selected signatures remain above the shrinking unselected signature pool, so a retained selector s must roll the matching signature from depth i+s. The selected public-key block is reversed by depth-j rolls for j=1..t-1 before pushing the puzzle key, aligning CHECKMULTISIG pop order with signatures while retaining Appendix B.2 reverse caller key pushes. The locking-script-only byte profile supplies zero input/hint items. Each strict diagnostic supplies all 1+3t coexisting Appendix B.2 legacy script-entry items: one puzzle signature operand, t index data items, and 2t auxiliary hints (t selected pubkeys plus t preimages). These are scriptSig data, not SegWit witness items. Measured combined peaks are 38/267/321/329 at n=10/120/147/151. The profiled terminal CHECKMULTISIG remains unexecuted.",
       "configurations": [
         {
@@ -8458,8 +8462,8 @@
         "The generated layout corrects a structurally failing dummy placement, a signature-selector offset, and selected-key order in the printed Appendix B.1 listing and is not a byte-for-byte reproduction",
         "Static locking-script measurement does not establish a valid signature, transaction, or consensus verdict",
         "The Core CHECKMULTISIG pubkey charge is conditional on reaching that opcode and is not an observed trace",
-        "Strict diagnostics replace CHECKMULTISIG with clean-stack drops, and a separate small regression checks terminal operand order; neither establishes legacy ECDSA execution or a consensus verdict",
-        "A distinct-key Core fixture would require a test-only size check for the actual puzzle DER-plus-sighash signature instead of the profiled fixed 55-byte check",
+        "Strict diagnostics replace CHECKMULTISIG with clean-stack drops; a separate n=3,t=2 Core fixture executes legacy ECDSA and CHECKMULTISIG with distinct keys and a test-only 72-byte puzzle-size check, but cannot upgrade the static profile's 55-byte puzzle or larger pool configurations",
+        "The size-adjusted Core fixture is consensus-validated but rejected by default relay policy under CONST_SCRIPTCODE",
         "All Appendix B.2 caller items and hints coexist in the measured isolated peaks, but unlocking serialization and full two-round protocol cost remain unmeasured"
       ],
       "open_problems": [

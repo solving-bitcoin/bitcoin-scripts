@@ -290,7 +290,7 @@ mod tests {
                         .map(|selector| remaining.remove(*selector))
                         .collect::<Vec<_>>();
                     let mut witness = vec![vec![0x51; 55]];
-                    witness.extend((0..t).map(|_| vec![0x41; 33]));
+                    witness.extend(selected.iter().rev().map(|index| vec![0x40 + *index as u8]));
                     witness.extend(selected.iter().rev().map(|index| preimages[*index].clone()));
                     witness.extend(selectors.iter().rev().map(|selector| {
                         if *selector == 0 {
@@ -339,6 +339,18 @@ mod tests {
                     assert_eq!(remaining_hashes, expected_hashes, "{selectors:?}");
                     assert_eq!(remaining_signatures, expected_unselected, "{selectors:?}");
                     assert_eq!(selected_signatures, expected_selected, "{selectors:?}");
+                    for (position, index) in selected.iter().enumerate() {
+                        assert_eq!(
+                            result.final_stack.get(2 * (n - t) + 1 + position),
+                            signatures[*index],
+                            "signature order for {selectors:?}"
+                        );
+                        assert_eq!(
+                            result.final_stack.get(2 * (n - t) + t + 3 + position),
+                            vec![0x40 + *index as u8],
+                            "key order for {selectors:?}"
+                        );
+                    }
                 }
             }
         }

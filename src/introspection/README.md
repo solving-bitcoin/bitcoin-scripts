@@ -103,8 +103,12 @@ main-plus-alt-stack peak after replacing only the disabled tapscript
 `OP_CHECKMULTISIG` with clean-stack drops. It is a separate policy-compiled
 instantiation: byte/opcode counts equal the static placeholder script, while
 literal hash bytes differ. Distinct-opening/nonzero-selector regressions check
-the exact pre-multisig signature subset. Execution remains
-`unclassified`; no legacy signature or complete spend is validated.
+the exact pre-multisig signature subset. These static rows remain
+`unclassified`. A separate [pinned Core fixture](../../tests/data/binohash-appendix-b-legacy-order-v30.3.json)
+accepts one funded `n=3,t=2` legacy P2SH spend with distinct selected keys
+and rejects a swapped-key control. Its real puzzle signature needs a test-only
+72-byte size check; it does not validate the static profile's 55-byte puzzle.
+Default policy rejects the valid spend under `CONST_SCRIPTCODE`.
 
 The focused tests cover opcode-boundary deletion, subset-dependent digests,
 the legacy `SIGHASH_SINGLE` bug constant, invalid selections, and invalid input

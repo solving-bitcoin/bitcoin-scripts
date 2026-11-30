@@ -59,11 +59,31 @@ from its own policy-produced prefix and appends clean-stack drops. A separate
 pubkeys, `M`, puzzle signature, selected signatures, and empty dummy. A
 distinct-opening/nonzero-selector regression checks the selected and unselected
 pools; a three-selection regression covers every valid selector path for
-`n=4,t=3`. A distinct-key legacy Core fixture would need a test-only
-puzzle-signature size matching its actual DER-plus-sighash item, because the
-measured generator fixes that size at 55 bytes. The profile does not claim a
-Core consensus or relay-policy verdict. Its diagnostic runs measure the
-combined main-plus-alt-stack peak and replace `OP_CHECKMULTISIG`.
+`n=4,t=3`. A separate pinned Core fixture uses a test-only 72-byte
+puzzle-signature size check to exercise the terminal legacy
+`OP_CHECKMULTISIG` with distinct keys. The measured profile still fixes that
+size at 55 bytes. Its diagnostic runs measure the combined main-plus-alt-stack
+peak and replace `OP_CHECKMULTISIG`.
+
+## Distinct-key legacy execution
+
+The [fixture generator](../../examples/binohash_appendix_b_legacy_order.rs)
+builds one funded `n=3,t=2` P2SH spend with three distinct pool keys and a
+distinct puzzle key. It selects openings and signatures A,C with Appendix B.2
+reverse caller pushes, signs the out-of-range legacy `SIGHASH_SINGLE` bug
+digest, and changes only the two selected key pushes for the wrong-order
+control. [Bitcoin Core v30.3](https://github.com/bitcoin/bitcoin/tree/49faec4f87f5cd19c88db01a82e5c68b087c8227)
+accepts the valid transaction in a block and rejects the swapped-key control.
+The checked [Core report](../../tests/data/binohash-appendix-b-legacy-order-v30.3.json)
+records a 362-byte redeemScript, 528-byte Binohash scriptSig, and 2,668-WU
+complete transaction. This one instance is `differentially-validated` and
+`consensus-validated`. Default relay policy rejects the valid spend under
+`CONST_SCRIPTCODE` because a signature appears in `scriptCode`.
+
+The real DER-plus-sighash puzzle signature is 72 bytes, so the fixture sets
+its size check to 72. It tests selected signature/key order, not the profiled
+55-byte puzzle or the paper's proposed security parameters. The larger static
+rows, pinning, and full two-round protocol remain `unclassified`.
 
 Core's legacy `EvalScript` counts each opcode greater than `OP_16` and adds
 the public-key count when `OP_CHECKMULTISIG` executes. The profile therefore
@@ -135,6 +155,8 @@ in [NR-110](../../knowledge/negative-results/index.md#nr-110-clamped-hors-openin
 ```sh
 cargo test --locked --example binohash_appendix_b_resources
 cargo run --locked --quiet --example binohash_appendix_b_resources
+cargo test --locked --example binohash_appendix_b_legacy_order
+python3 tools/binohash_appendix_b_legacy_order_regtest.py --download-core
 ```
 
 The [parameter frontier](../binohash-parameters/README.md) remains a paper
