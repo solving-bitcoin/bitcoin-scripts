@@ -33,7 +33,10 @@ fn locking_script(
             OP_DUP
             { n + 1 } OP_ADD OP_ROLL
             { 2 * n + t - 2 * i } OP_ROLL
-            OP_HASH160 OP_EQUALVERIFY OP_ROLL
+            OP_HASH160 OP_EQUALVERIFY
+            // Earlier selected signatures remain above the unselected pool.
+            // Skip that prefix to route the same index as the hash selection.
+            { i } OP_ADD OP_ROLL
         }
         // The printed Appendix places this dummy before the loop, shifting
         // the selector depth. Insert it below the selected signatures only
@@ -50,16 +53,30 @@ fn locking_script(
     }
 }
 
-// Execute the exact policy-produced locking prefix with the legacy multisig
-// terminal replaced by clean-stack drops. The support interpreter runs only
-// tapscript; this checks selection/stack resources, not legacy signatures.
+fn diagnostic_openings(n: usize) -> Vec<Vec<u8>> {
+    (0..n)
+        .map(|i| format!("deterministic Appendix B opening {i}").into_bytes())
+        .collect()
+}
+
+fn diagnostic_locking_script(
+    n: usize,
+    t: usize,
+    signatures: &[Vec<u8>],
+    puzzle_key: Vec<u8>,
+) -> bitcoin::ScriptBuf {
+    let hashes = diagnostic_openings(n)
+        .iter()
+        .map(|opening| hash160::Hash::hash(opening).to_byte_array().to_vec())
+        .collect::<Vec<_>>();
+    locking_script(n, t, &hashes, signatures, puzzle_key).compile_with_policy()
+}
+
+// Run a separately instantiated, policy-produced diagnostic prefix. The
+// support interpreter runs only tapscript, so replace legacy CHECKMULTISIG
+// with clean-stack drops. This is selection/stack evidence, not a spend.
 fn diagnostic_script(n: usize, t: usize, signatures: &[Vec<u8>], puzzle_key: Vec<u8>) -> Vec<u8> {
-    let opening = b"deterministic Appendix B opening";
-    let commitment = hash160::Hash::hash(opening).to_byte_array().to_vec();
-    let hashes = vec![commitment; n];
-    let mut bytes = locking_script(n, t, &hashes, signatures, puzzle_key)
-        .compile_with_policy()
-        .to_bytes();
+    let mut bytes = diagnostic_locking_script(n, t, signatures, puzzle_key).to_bytes();
     assert_eq!(bytes.pop(), Some(0xae));
     bytes.extend(
         script! {
@@ -72,11 +89,11 @@ fn diagnostic_script(n: usize, t: usize, signatures: &[Vec<u8>], puzzle_key: Vec
     bytes
 }
 
-fn diagnostic_witness(t: usize) -> Vec<Vec<u8>> {
-    let opening = b"deterministic Appendix B opening".to_vec();
+fn diagnostic_witness(n: usize, t: usize) -> Vec<Vec<u8>> {
+    let openings = diagnostic_openings(n);
     let mut entry = vec![vec![0x51; 55]];
     entry.extend((0..t).map(|_| vec![0x41; 33]));
-    entry.extend((0..t).map(|_| opening.clone()));
+    entry.extend((0..t).rev().map(|i| openings[i].clone()));
     entry.extend((0..t).map(|_| Vec::new())); // index zero
     entry
 }
@@ -106,9 +123,16 @@ fn profile(n: usize, t: usize) -> Value {
             .to_vec();
     let locking = locking_script(n, t, &hashes, &signatures, puzzle_pubkey);
     let compiled = locking.compile_with_policy();
+    let diagnostic_prefix = diagnostic_locking_script(n, t, &signatures, vec![0x60; 33]);
+    let diagnostic_prefix_non_push_opcodes = diagnostic_prefix
+        .instructions()
+        .filter(|instruction| {
+            matches!(instruction, Ok(Instruction::Op(opcode)) if opcode.to_u8() > 0x60)
+        })
+        .count();
     let diagnostic = execute_raw_script_with_inputs_strict(
         diagnostic_script(n, t, &signatures, vec![0x60; 33]),
-        diagnostic_witness(t),
+        diagnostic_witness(n, t),
     );
     assert!(diagnostic.success, "{diagnostic}");
     let mut non_push_opcodes = 0;
@@ -141,6 +165,8 @@ fn profile(n: usize, t: usize) -> Value {
         "strict_diagnostic_entry_items": 1 + 3 * t,
         "strict_diagnostic_auxiliary_hint_items": 2 * t,
         "strict_diagnostic_combined_stack_peak": diagnostic.stats.max_nb_stack_items,
+        "strict_diagnostic_policy_compiled_prefix_bytes_including_multisig": diagnostic_prefix.len(),
+        "strict_diagnostic_policy_compiled_prefix_non_push_opcodes_including_multisig": diagnostic_prefix_non_push_opcodes,
         "policy_compiled_locking_script_bytes": compiled.len(),
         "non_push_opcodes": non_push_opcodes,
         "core_opcode_count_if_multisig_reached": core_opcode_count_if_multisig_reached,
@@ -170,6 +196,8 @@ fn report() -> Value {
             "available_interpreter": {"name": interpreter.name, "version": interpreter.version, "source": interpreter.source, "commit": interpreter.commit},
             "interpreter_executed": true,
             "interpreter_scope": "strict tapscript selection and stack diagnostic; CHECKMULTISIG replaced by clean-stack drops; no legacy spend",
+            "diagnostic_opening_template": "UTF-8 deterministic Appendix B opening {i}, i=0..n-1",
+            "diagnostic_selector_sequence": "t zero selectors, selecting commitments 0..t-1",
             "configurations": [profile(10, 5), profile(120, 8), profile(147, 8), profile(151, 8)],
     })
 }
@@ -183,6 +211,124 @@ mod tests {
     use super::*;
     use bitcoin::opcodes::all::OP_MIN;
     use bitcoin_lab::support::execution::execute_raw_script_with_inputs_strict;
+
+    #[test]
+    fn review_nonzero_selection() {
+        let (n, t) = (3, 2);
+        let preimages = [
+            b"opening A".to_vec(),
+            b"opening B".to_vec(),
+            b"opening C".to_vec(),
+        ];
+        let hashes = preimages
+            .iter()
+            .map(|preimage| hash160::Hash::hash(preimage).to_byte_array().to_vec())
+            .collect::<Vec<_>>();
+        let signatures = (0..n).map(|i| vec![0x30 + i as u8]).collect::<Vec<_>>();
+        let witness = vec![
+            vec![0x51; 55],
+            vec![0x42],
+            vec![0x40],
+            preimages[2].clone(),
+            preimages[0].clone(),
+            vec![1],
+            vec![],
+        ];
+        let mut bytes = locking_script(n, t, &hashes, &signatures, vec![0x60; 33])
+            .compile_with_policy()
+            .to_bytes();
+        assert_eq!(bytes.pop(), Some(0xae));
+        let result = execute_raw_script_with_inputs_strict(bytes, witness);
+        assert!(result.remaining_script.is_empty(), "{result}");
+        assert_eq!(result.final_stack.len(), 11, "{result}");
+        assert_eq!(result.final_stack.get(0), hashes[1]);
+        assert_eq!(result.final_stack.get(1), signatures[1]);
+        let selected = [result.final_stack.get(3), result.final_stack.get(4)];
+        assert!(
+            selected.contains(&signatures[0]) && selected.contains(&signatures[2]),
+            "{selected:?}"
+        );
+    }
+
+    #[test]
+    fn distinct_pool_selection_matches_all_three_step_selector_paths() {
+        let (n, t) = (4, 3);
+        let preimages = (0..n)
+            .map(|i| format!("opening {i}").into_bytes())
+            .collect::<Vec<_>>();
+        let hashes = preimages
+            .iter()
+            .map(|preimage| hash160::Hash::hash(preimage).to_byte_array().to_vec())
+            .collect::<Vec<_>>();
+        let signatures = (0..n).map(|i| vec![0x30, i as u8]).collect::<Vec<_>>();
+        let mut bytes = locking_script(n, t, &hashes, &signatures, vec![0x60; 33])
+            .compile_with_policy()
+            .to_bytes();
+        assert_eq!(bytes.pop(), Some(0xae));
+
+        for first in 0..n {
+            for second in 0..(n - 1) {
+                for third in 0..(n - 2) {
+                    let selectors = [first, second, third];
+                    let mut remaining = (0..n).collect::<Vec<_>>();
+                    let selected = selectors
+                        .iter()
+                        .map(|selector| remaining.remove(*selector))
+                        .collect::<Vec<_>>();
+                    let mut witness = vec![vec![0x51; 55]];
+                    witness.extend((0..t).map(|_| vec![0x41; 33]));
+                    witness.extend(selected.iter().rev().map(|index| preimages[*index].clone()));
+                    witness.extend(selectors.iter().rev().map(|selector| {
+                        if *selector == 0 {
+                            Vec::new()
+                        } else {
+                            vec![*selector as u8]
+                        }
+                    }));
+                    let result = execute_raw_script_with_inputs_strict(bytes.clone(), witness);
+                    assert!(
+                        result.remaining_script.is_empty(),
+                        "{selectors:?}: {result}"
+                    );
+                    assert_eq!(
+                        result.final_stack.len(),
+                        2 * n + 5,
+                        "{selectors:?}: {result}"
+                    );
+                    let mut remaining_hashes = (0..(n - t))
+                        .map(|position| result.final_stack.get(position))
+                        .collect::<Vec<_>>();
+                    let mut remaining_signatures = ((n - t)..(2 * (n - t)))
+                        .map(|position| result.final_stack.get(position))
+                        .collect::<Vec<_>>();
+                    let mut selected_signatures = ((2 * (n - t) + 1)..(2 * (n - t) + 1 + t))
+                        .map(|position| result.final_stack.get(position))
+                        .collect::<Vec<_>>();
+                    let mut expected_hashes = remaining
+                        .iter()
+                        .map(|i| hashes[*i].clone())
+                        .collect::<Vec<_>>();
+                    let mut expected_unselected = remaining
+                        .iter()
+                        .map(|i| signatures[*i].clone())
+                        .collect::<Vec<_>>();
+                    let mut expected_selected = selected
+                        .iter()
+                        .map(|i| signatures[*i].clone())
+                        .collect::<Vec<_>>();
+                    remaining_hashes.sort();
+                    remaining_signatures.sort();
+                    selected_signatures.sort();
+                    expected_hashes.sort();
+                    expected_unselected.sort();
+                    expected_selected.sort();
+                    assert_eq!(remaining_hashes, expected_hashes, "{selectors:?}");
+                    assert_eq!(remaining_signatures, expected_unselected, "{selectors:?}");
+                    assert_eq!(selected_signatures, expected_selected, "{selectors:?}");
+                }
+            }
+        }
+    }
 
     #[test]
     fn selected_items_reach_multisig_in_expected_stack_order() {
@@ -207,10 +353,9 @@ mod tests {
         let mut bytes = locking_script(n, t, &hashes, &signatures, puzzle_key.clone())
             .compile_with_policy()
             .to_bytes();
-        assert_eq!(bytes.pop(), Some(0xae)); // replace CHECKMULTISIG only
-                                             // Validate every item the legacy terminal would consume, then clear
-                                             // the leftover pool. The exact policy-produced locking prefix is
-                                             // retained; only the disabled tapscript terminal is replaced.
+        // Retain the policy-produced prefix; replace only CHECKMULTISIG with
+        // exact operand checks and cleanup in the local tapscript diagnostic.
+        assert_eq!(bytes.pop(), Some(0xae));
         let diagnostic = script! {
             { t + 1 } OP_EQUALVERIFY
             { puzzle_key } OP_EQUALVERIFY
@@ -218,8 +363,8 @@ mod tests {
             { [0x42u8].to_vec() } OP_EQUALVERIFY
             { t + 1 } OP_EQUALVERIFY
             { puzzle_signature } OP_EQUALVERIFY
-            { signatures[0].clone() } OP_EQUALVERIFY
             { signatures[1].clone() } OP_EQUALVERIFY
+            { signatures[0].clone() } OP_EQUALVERIFY
             OP_0 OP_EQUALVERIFY
             { signatures[2].clone() } OP_EQUALVERIFY
             { hash } OP_EQUALVERIFY
@@ -268,7 +413,7 @@ mod tests {
         let (n, t) = (10, 5);
         let signatures: Vec<Vec<u8>> = (0..n).map(|i| vec![0x30, i as u8]).collect();
         let script = diagnostic_script(n, t, &signatures, vec![0x60; 33]);
-        let good = diagnostic_witness(t);
+        let good = diagnostic_witness(n, t);
         assert_eq!(good.len(), 1 + 3 * t);
         let valid = execute_raw_script_with_inputs_strict(script.clone(), good.clone());
         assert!(valid.success, "{valid}");
@@ -293,17 +438,25 @@ mod tests {
     #[test]
     fn static_profiles_parse_and_preserve_embedding_counts() {
         for (n, t, bytes, charged) in [
-            (10, 5, 454, 70),
-            (120, 8, 3966, 109),
-            (147, 8, 4819, 109),
-            (151, 8, 4943, 109),
+            (10, 5, 463, 75),
+            (120, 8, 3981, 117),
+            (147, 8, 4834, 117),
+            (151, 8, 4958, 117),
         ] {
             let row = profile(n, t);
             assert_eq!(row["embedded_signature_bytes"], n * 10);
             assert_eq!(row["embedded_hash_bytes"], n * 21);
             assert_eq!(row["policy_compiled_locking_script_bytes"], bytes);
-            assert_eq!(row["non_push_opcodes"], 12 * t + 4);
+            assert_eq!(row["non_push_opcodes"], 13 * t + 4);
             assert_eq!(row["core_opcode_count_if_multisig_reached"], charged);
+            assert_eq!(
+                row["strict_diagnostic_policy_compiled_prefix_bytes_including_multisig"],
+                bytes
+            );
+            assert_eq!(
+                row["strict_diagnostic_policy_compiled_prefix_non_push_opcodes_including_multisig"],
+                13 * t + 4
+            );
             assert_eq!(row["execution"], "unclassified");
             assert_eq!(row["static_profile_input_items"], 0);
             assert_eq!(row["static_profile_hint_items"], 0);

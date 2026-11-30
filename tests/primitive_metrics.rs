@@ -17277,6 +17277,14 @@ fn binohash_appendix_b_resource_metrics_are_current() {
             config["strict_diagnostic_combined_stack_peak"],
             2 * n + 3 * t + 3
         );
+        assert_eq!(
+            config["strict_diagnostic_policy_compiled_prefix_bytes_including_multisig"],
+            config["policy_compiled_locking_script_bytes"]
+        );
+        assert_eq!(
+            config["strict_diagnostic_policy_compiled_prefix_non_push_opcodes_including_multisig"],
+            config["non_push_opcodes"]
+        );
     }
     let row = report["configurations"]
         .as_array()

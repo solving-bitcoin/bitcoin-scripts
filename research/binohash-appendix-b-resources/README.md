@@ -50,10 +50,11 @@ the same measured byte and non-push-opcode counts at each `n,t`, but their
 literal bytes differ. Because `OP_CHECKMULTISIG` is disabled in the
 repository's tapscript executor, the diagnostic removes that terminal opcode
 from its own policy-produced prefix and appends clean-stack drops. A separate
-`n=3,t=2` regression checks the exact `N`, puzzle key, selected pubkeys,
-`M`, puzzle signature, selected signatures, and empty dummy with distinct
-openings and nonzero selectors; a three-selection regression covers every
-valid selector path for `n=4,t=3`. The profiled runs measure the combined
+`n=3,t=2` zero-selector regression checks the exact `N`, puzzle key, selected
+pubkeys, `M`, puzzle signature, selected signatures, and empty dummy. A
+distinct-opening/nonzero-selector regression checks the selected and unselected
+pools; a three-selection regression covers every valid selector path for
+`n=4,t=3`. The profiled runs measure the combined
 main-plus-alt-stack peak. They reproduce the stack route, not legacy signature execution,
 consensus validation, or a complete spend.
 

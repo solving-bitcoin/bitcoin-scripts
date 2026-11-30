@@ -42,9 +42,10 @@ terminal `OP_CHECKMULTISIG` replaced by clean-stack drops, strict execution
 measures combined peaks of 38/267/321/329 for `n=10/120/147/151`. The report
 therefore marks interpreter execution true. The [implementation README](../../research/binohash-appendix-b-resources/README.md)
 defines the cost boundary and Core opcode accounting. The diagnostic locally
-reproduces stack selection and cleanup; a separate `n=3,t=2` regression checks
-the exact pre-multisig operand order with distinct openings and a nonzero
-selector, and `n=4,t=3` covers all 24 shrinking-pool selector paths. Neither
+reproduces stack selection and cleanup; one `n=3,t=2` zero-selector regression
+checks the exact pre-multisig operand order, another checks distinct openings
+with a nonzero selector, and `n=4,t=3` covers all 24 shrinking-pool selector
+paths. Neither
 executes legacy ECDSA, classifies deployment, serializes unlocking data, or
 establishes a complete transaction or full protocol margin under
 [OP-011](../open-problems.md#op-011--reproduce-binohash).
