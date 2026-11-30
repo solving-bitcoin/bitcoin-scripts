@@ -26,6 +26,10 @@ transaction-dependent digest that Bitcoin Script can extract and authenticate.
   A [reduced two-round fixture](binohash-two-round-subsets.md) executes two
   separate one-of-two signature pools in one funded P2SH spend under Core
   consensus, without exporting authenticated indices.
+  A [real compact-pool fixture](binohash-appendix-b-compact-pool.md) executes
+  one corrected 8-of-120 bare-legacy round with 120 distinct nine-byte ECDSA
+  signatures and recovered keys under Core consensus, using a test-only
+  71-byte puzzle-size check.
 - **Reported profile:** the paper proposes a two-round nonce extraction design
   with tunable work/collision parameters and a Lamport-signable output.
 - **Execution context:** relies on legacy signature semantics, not the local
