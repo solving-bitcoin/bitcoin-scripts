@@ -190,7 +190,8 @@ fn profile(n: usize, t: usize) -> Value {
     let cleared = cleared_composition(n, t);
     let raw_static = static_non_push(&raw);
     let cleared_static = static_non_push(&cleared);
-    let over_opcode_limit = cleared_static > 201;
+    let cleared_core_charge = cleared_static + 2 * (t + 1);
+    let over_opcode_limit = cleared_core_charge > 201;
     let over_script_limit = cleared.len() > 10_000;
     let diagnostic_result =
         execute_raw_script_with_inputs_strict(diagnostic(n, t, true), diagnostic_entry(t));
@@ -212,15 +213,15 @@ fn profile(n: usize, t: usize) -> Value {
         "cleared_policy_bytes": cleared.len(),
         "cleared_static_non_push": cleared_static,
         "cleared_op_2drop_count": opcode_count(&cleared, 0x6d),
-        "cleared_core_charge_if_both_multisig_reached": cleared_static + 2 * (t + 1),
+        "cleared_core_charge_if_both_multisig_reached": cleared_core_charge,
         "cleared_total_stack_peak_diagnostic": diagnostic_result.stats.max_nb_stack_items,
         "cleared_under_10000_byte_limit": cleared.len() <= 10_000,
-        "cleared_under_201_opcode_limit": cleared_static <= 201,
-        "raw_under_201_opcode_limit": raw_static <= 201,
+        "cleared_under_201_opcode_limit": !over_opcode_limit,
+        "raw_under_201_opcode_limit": raw_static + 2 * (t + 1) <= 201,
         "execution": if over_opcode_limit || over_script_limit { "consensus-incompatible" } else { "unclassified" },
         "consensus_incompatibility_reason": match (over_opcode_limit, over_script_limit) {
             (true, true) => Some("script size and opcode count"),
-            (true, false) => Some("opcode count"),
+            (true, false) => Some("static or conditional opcode count"),
             (false, true) => Some("script size"),
             (false, false) => None,
         },
@@ -269,7 +270,7 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bitcoin::opcodes::all::OP_MIN;
+    use bitcoin::opcodes::all::OP_WITHIN;
 
     #[test]
     fn checked_report_matches_policy_produced_scripts() {
@@ -288,7 +289,7 @@ mod tests {
             !result.success,
             "raw composition unexpectedly succeeded: {result}"
         );
-        assert_eq!(result.last_opcode, Some(OP_MIN), "{result}");
+        assert_eq!(result.last_opcode, Some(OP_WITHIN), "{result}");
     }
 
     #[test]
@@ -318,7 +319,9 @@ mod tests {
     fn full_size_raw_and_cleared_layouts_exceed_the_legacy_opcode_limit() {
         let report = report();
         let rows = report["configurations"].as_array().unwrap();
-        assert_eq!(rows[0]["execution"], "unclassified");
+        assert_eq!(rows[0]["execution"], "consensus-incompatible");
+        assert_eq!(rows[0]["cleared_static_non_push"], 192);
+        assert_eq!(rows[0]["cleared_core_charge_if_both_multisig_reached"], 204);
         for row in &rows[1..] {
             assert_eq!(row["raw_execution"], "consensus-incompatible");
             assert_eq!(row["execution"], "consensus-incompatible");
@@ -327,7 +330,7 @@ mod tests {
         }
         assert_eq!(rows[1]["legacy_entry_items"], 54);
         assert_eq!(rows[1]["legacy_auxiliary_hint_items"], 32);
-        assert_eq!(rows[1]["cleared_total_stack_peak_diagnostic"], 292);
+        assert_eq!(rows[1]["cleared_total_stack_peak_diagnostic"], 293);
         assert_eq!(rows[1]["cleared_op_2drop_count"], 224);
     }
 }

@@ -634,9 +634,9 @@ This one `n=3,t=2` instance is `differentially-validated` and
 `unclassified`. A separate [whole-script two-round profile](../research/binohash-two-round-resources/README.md)
 now shows the corrected Appendix B.1 rounds cannot simply be concatenated:
 the first round's `2(n-t)` unselected pool items cover the second caller's
-data. At `n=120,t=8`, raw concatenation is 8,188 bytes/244 static non-push
+data. At `n=120,t=8`, raw concatenation is 8,236 bytes/276 static non-push
 opcodes, already past the 201-opcode legacy consensus limit. Clearing both
-rounds' leftovers produces 8,414 bytes/470 static opcodes; at `n=147/151`
+rounds' leftovers produces 8,462 bytes/502 static opcodes; at `n=147/151`
 it also exceeds 10,000 bytes. Those specific generated layouts are
 `locally-reproduced` and `consensus-incompatible`; the strict 54-item,
 32-hint stack diagnostic is tapscript-only with signature checks substituted.

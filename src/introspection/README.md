@@ -114,17 +114,17 @@ The [corrected two-round resource profile](../../research/binohash-two-round-res
 adds the paper's 13-opcode Stage 1 syntax to two Appendix B.1 rounds. Raw
 concatenation leaves the first round's unselected pools above the second
 round's caller items and is not stack-composable. At `n=120,t=8`, the final
-policy-produced raw script is 8,188 bytes/244 static non-push opcodes. The
+policy-produced raw script is 8,236 bytes/276 static non-push opcodes. The
 version that clears those leftovers between and after rounds is
-<!-- metric:binohash_two_round_resource_n120_lock -->8414<!-- /metric:binohash_two_round_resource_n120_lock -->
+<!-- metric:binohash_two_round_resource_n120_lock -->8462<!-- /metric:binohash_two_round_resource_n120_lock -->
 bytes with
-<!-- metric:binohash_two_round_resource_n120_static_ops -->470<!-- /metric:binohash_two_round_resource_n120_static_ops -->
+<!-- metric:binohash_two_round_resource_n120_static_ops -->502<!-- /metric:binohash_two_round_resource_n120_static_ops -->
 static non-push opcodes. Both exceed legacy's 201-opcode consensus limit;
 the conditional nine-key multisig charges would add 18 if execution could
 reach both checks. The static measurement supplies zero input/hint items.
 The required legacy caller has 54 coexisting entry items at `t=8`, including
 32 auxiliary pubkey/preimage hints. A separate strict tapscript stack-only
-diagnostic supplies all 54 and measures a 292-item combined peak after
+diagnostic supplies all 54 and measures a 293-item combined peak after
 replacing legacy signature checks. The signatures are placeholders: no
 signed spend, relay-policy verdict, or full-protocol security claim follows.
 

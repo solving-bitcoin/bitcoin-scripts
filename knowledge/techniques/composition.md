@@ -20,7 +20,7 @@ shows a separate stack-continuation failure: a successful single-round
 next round's preloaded caller data. A raw sum of two independently measured
 rounds therefore does not yield an executable two-round script. The measured
 cleanup restores the next caller boundary but pushes the `n=120,t=8` whole
-script to 470 static non-push opcodes, over legacy's 201-opcode limit. This is
+script to 502 static non-push opcodes, over legacy's 201-opcode limit. This is
 specific to that generator and cleanup schedule, not a general lower bound.
 
 Check the initial witness before any cleanup and the combined live depth after

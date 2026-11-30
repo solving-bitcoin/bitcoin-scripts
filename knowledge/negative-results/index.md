@@ -34,11 +34,11 @@ stack-only `n=3,t=2` diagnostic fails without cleanup and succeeds when the
 leftovers are removed. The diagnostic substitutes signature checks and is not
 a legacy consensus spend.
 
-At `n=120,t=8`, raw concatenation has 8,188 bytes and **244 static non-push
-opcodes**. Clearing both unselected pools yields 8,414 bytes and **470 static
+At `n=120,t=8`, raw concatenation has 8,236 bytes and **276 static non-push
+opcodes**. Clearing both unselected pools yields 8,462 bytes and **502 static
 non-push opcodes**. Both already exceed Bitcoin's 201-opcode legacy consensus
 rule before either `OP_CHECKMULTISIG` adds its public-key charge. The cleared
-`n=147/151` variants also exceed the 10,000-byte script limit (10,174/10,430
+`n=147/151` variants also exceed the 10,000-byte script limit (10,222/10,478
 bytes). These generated layouts are `locally-reproduced` and
 `consensus-incompatible` by exact serialized counts against the documented
 consensus rules. This is not a lower bound for every possible Binohash

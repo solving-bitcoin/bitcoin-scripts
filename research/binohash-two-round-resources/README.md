@@ -7,9 +7,9 @@
   variant that clears unselected pools, at `n=10,t=5` and
   `n=120/147/151,t=8`, against the paper's two-round byte/opcode estimates.
 - **Evidence:** `locally-reproduced` bytecode, static opcode counts and strict
-  stack-only diagnostics. The three `t=8` generated scripts are
-  `consensus-incompatible` because they exceed the legacy 201-opcode rule;
-  the toy `n=10,t=5` configuration remains `unclassified`.
+  stack-only diagnostics. All four cleared configurations are
+  `consensus-incompatible`: the `t=8` scripts exceed the legacy 201-opcode
+  rule statically, while `n=10,t=5` reaches 204 when both multisigs execute.
 
 ## Construction and boundary
 
@@ -47,12 +47,12 @@ for attribution, not summed as a substitute for the whole script.
 
 | `n,t` | Raw bytes | Raw static ops | Cleared bytes | Cleared static ops | Cleared conditional Core charge | Strict diagnostic peak | Deployment class, cleared |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `10,5` | 1,140 | 160 | 1,152 | 172 | 184 | 54 | `unclassified` |
-| `120,8` | 8,188 | 244 | 8,414 | 470 | 488 | 292 | `consensus-incompatible` |
-| `147,8` | 9,894 | 244 | 10,174 | 524 | 542 | 346 | `consensus-incompatible` |
-| `151,8` | 10,142 | 244 | 10,430 | 532 | 550 | 354 | `consensus-incompatible` |
+| `10,5` | 1,170 | 180 | 1,182 | 192 | 204 | 55 | `consensus-incompatible` |
+| `120,8` | 8,236 | 276 | 8,462 | 502 | 520 | 293 | `consensus-incompatible` |
+| `147,8` | 9,942 | 276 | 10,222 | 556 | 574 | 347 | `consensus-incompatible` |
+| `151,8` | 10,190 | 276 | 10,478 | 564 | 582 | 355 | `consensus-incompatible` |
 
-The raw `t=8` scripts already contain 244 serialized non-push opcodes. That
+The raw `t=8` scripts already contain 276 serialized non-push opcodes. That
 exceeds the 201-opcode legacy consensus limit **without depending on whether
 multisig executes**. The conditional charge adds nine public keys at each
 multisig; it is an arithmetic projection from [pinned Bitcoin Core v30.3's
@@ -60,15 +60,15 @@ interpreter](https://github.com/bitcoin/bitcoin/blob/49faec4f87f5cd19c88db01a82e
 not an execution trace. The cleared `n=147/151` scripts also exceed the
 10,000-byte consensus script limit. At `n=120,t=8`, the paper estimates 8,028
 bytes and 199 opcodes for two rounds plus pinning; raw and cleared whole
-bytecode are 160 and 386 bytes above that estimate. These results apply to
+bytecode are 208 and 434 bytes above that estimate. These results apply to
 the measured corrected generator and its stated cleanup, not every possible
 implementation of Binohash.
 
-At `n=120,t=8`, the raw 8,188 bytes equal the two independently compiled
-3,993-byte rounds, the measured 201-byte Stage 1, and one `OP_VERIFY` byte;
-there is no cross-component byte delta for this layout. Of its 160-byte gap
+At `n=120,t=8`, the raw 8,236 bytes equal the two independently compiled
+4,017-byte rounds, the measured 201-byte Stage 1, and one `OP_VERIFY` byte;
+there is no cross-component byte delta for this layout. Of its 208-byte gap
 from the paper's approximation, 101 bytes are Stage 1's measured 201 versus
-the paper's approximate 100, 58 bytes are the two corrected rounds, and one
+the paper's approximate 100, 106 bytes are the two corrected rounds, and one
 byte is `OP_VERIFY`. The cleared whole script adds 226 policy-produced bytes
 and 226 static operations at this pool size; the optimizer reduces paired
 `OP_DROP` instructions to `OP_2DROP`. This attribution describes bytecode
@@ -95,6 +95,10 @@ element limit. A bare legacy output is the relevant legacy script context,
 but these generated versions fail the opcode rule (and the `n=147/151`
 cleared versions fail size too). P2WSH and tapscript use different signature
 semantics and do not reproduce legacy `FindAndDelete` behavior.
+The toy cleared `n=10,t=5` script has 192 static non-push opcodes, but any
+successful path through both six-key multisigs would incur 12 more Core
+charges, crossing the 201-opcode limit. This is a conditional count from Core's
+specified accounting, not a legacy execution trace.
 
 ## Reproduce
 
