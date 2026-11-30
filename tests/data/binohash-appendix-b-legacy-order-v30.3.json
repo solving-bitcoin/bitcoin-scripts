@@ -1,0 +1,125 @@
+{
+  "bitcoin_core": {
+    "archive": "bitcoin-30.3-arm64-apple-darwin.tar.gz",
+    "archive_sha256": "c42480fd26dd0b12c984e8063a1879165c94525c475162deb3ea2c3054dd5c2c",
+    "binary_sha256": "fb6bbeb837fbaba84a0883602d718d749a4d739ee82ab326c3bc58094edddadb",
+    "checksums_url": "https://bitcoincore.org/bin/bitcoin-core-30.3/SHA256SUMS",
+    "commit": "49faec4f87f5cd19c88db01a82e5c68b087c8227",
+    "version": "30.3",
+    "version_string": "Bitcoin Core daemon version v30.3.0 bitcoind"
+  },
+  "experiment": "funded-binohash-appendix-b-legacy-distinct-key-order",
+  "fixture": {
+    "compiler": {
+      "commit": "124b561ed75ac3ec4c6ad99207d8dcdd3bc67180",
+      "name": "bitcoin-script",
+      "policy": "ScriptCompilation::compile_with_policy",
+      "source": "git+https://github.com/BitVM/rust-bitcoin-script#124b561ed75ac3ec4c6ad99207d8dcdd3bc67180",
+      "version": "0.4.0"
+    },
+    "pool_pubkeys_hex": [
+      "031b84c5567b126440995d3ed5aaba0565d71e1834604819ff9c17f5e9d5dd078f",
+      "024d4b6cd1361032ca9bd2aeb9d900aa4d45d9ead80ac9423374c451a7254d0766",
+      "02531fe6068134503d2723133227c867ac8fa6c83c537e9a44c3c5bdbdcb1fe337"
+    ],
+    "pool_signatures_hex": [
+      "3045022100b6b3430dba83ff943266c83326ce2d899bc8e1528d96b413383d38d8dcdbcb3d02205af6f587c5952cdea8bbcd53e3b9c4e75005d36785cd1227846e3e8782b3a49f03",
+      "304402207591e03a1fc3ced12deff27c76b0eeae8b932686d6c7aaa2c60639678ce89f2802207c0012aefe9340bf6ec03da8513f939a645accb1795ddb14a0fc964d84959e4503",
+      "30440220529dc4f57082f2a0f8d5c28f9fb2d4c96600d7989b7816d57402e2f7eeec6ccc0220171bb9c8e20a806c76b86736a353330d46545099e0ee3476ddce9d36acf2dd7f03"
+    ],
+    "puzzle_signature_bytes": 72,
+    "redeem_script_bytes": 368,
+    "redeem_script_hex": "14a65474c10b634862ef42b5c95ebeb67de0fb0d581409b7dcee910ca038c59295b536340cadbc97e737146339d1e38432be90c25b039d9a282afcb507c0d74730440220529dc4f57082f2a0f8d5c28f9fb2d4c96600d7989b7816d57402e2f7eeec6ccc0220171bb9c8e20a806c76b86736a353330d46545099e0ee3476ddce9d36acf2dd7f0347304402207591e03a1fc3ced12deff27c76b0eeae8b932686d6c7aaa2c60639678ce89f2802207c0012aefe9340bf6ec03da8513f939a645accb1795ddb14a0fc964d84959e4503483045022100b6b3430dba83ff943266c83326ce2d899bc8e1528d96b413383d38d8dcdbcb3d02205af6f587c5952cdea8bbcd53e3b9c4e75005d36785cd1227846e3e8782b3a49f03567a760053a5697654937a587aa98800937a557a760052a5697654937a567aa9888b7a6b6b006c6c577a8201488853587a587a7c2103462779ad4aad39514614751a71085f2f10e1c7a593e4e030efb5b8721ce55b0b53ae",
+    "selected_indices": [
+      0,
+      2
+    ],
+    "selector_items_bottom_to_top": [
+      1,
+      0
+    ]
+  },
+  "funding_block_hash": "1ad93cf87d9df2017dc45161f26afa529f4f3f5e7943675fa9ea9470cfe99bde",
+  "funding_transaction": {
+    "base_bytes": 158,
+    "hex": "020000000001012cbab8afa2d3296a3de78541ef4339b7caad324eb1b6d253f4afe137f84776180000000000ffffffff0340420f000000000017a914da1745e9b549bd0bfa1a569971c77eba30cd5a4b8740420f000000000017a914bb5adac386e611ae77f9a1280f77dd32d16628a6877046e729010000002200204ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc3326001015100000000",
+    "total_bytes": 163,
+    "txid": "65b904c488bc6e939ed16dcead4a24fab44b2d7a8b1de5e2c5eb623997dac52a",
+    "vsize": 160,
+    "weight": 637,
+    "witness_bytes": 3,
+    "wtxid": "298cf326f1010cb925a80b2f82fa6b9940c7e11c44a4cbe5cf01174a356d3229"
+  },
+  "initial_mocktime": 1800000000,
+  "node_options": [
+    "-regtest",
+    "-server",
+    "-disablewallet",
+    "-listen=0",
+    "-connect=0",
+    "-dnsseed=0",
+    "-discover=0",
+    "-networkactive=0",
+    "-acceptnonstdtxn=0",
+    "-persistmempool=0",
+    "-rpcbind=127.0.0.1",
+    "-rpcallowip=127.0.0.1",
+    "-printtoconsole=0",
+    "-dbcache=64",
+    "-mocktime=1800000000"
+  ],
+  "production_55_byte_profile": {
+    "deployment_class": "unclassified",
+    "puzzle_signature_bytes": 55
+  },
+  "run_passed": true,
+  "schema_version": 1,
+  "scope": "One n=3,t=2 funded legacy P2SH spend selects distinct A,C signatures and keys through the corrected Appendix B.1 stack route; a swapped-key control must fail. The puzzle-size check is adapted to the real signature length. No 55-byte puzzle, pinning, two-round protocol, or security claim.",
+  "valid": {
+    "consensus": {
+      "accepted": true,
+      "block_hash": "69d558e8b3df70bb061fb6f2216b67616954d8d5aa6427925df6feb4e67927fc",
+      "block_height": 103
+    },
+    "policy": {
+      "allowed": false,
+      "reject-details": "mempool-script-verify-flag-failed (Signature is found in scriptCode), input 1 of 2744757954d4cf7aa84ea66021b4d967a1b52349d3a5837972c5849a13798f16 (wtxid 2744757954d4cf7aa84ea66021b4d967a1b52349d3a5837972c5849a13798f16), spending 65b904c488bc6e939ed16dcead4a24fab44b2d7a8b1de5e2c5eb623997dac52a:1",
+      "reject-reason": "mempool-script-verify-flag-failed (Signature is found in scriptCode)",
+      "txid": "2744757954d4cf7aa84ea66021b4d967a1b52349d3a5837972c5849a13798f16",
+      "wtxid": "2744757954d4cf7aa84ea66021b4d967a1b52349d3a5837972c5849a13798f16"
+    },
+    "transaction": {
+      "hex": "02000000022ac5da973962ebc5e2e51d8b7a2d4bb4fa244aadce6dd19e936ebc88c404b96500000000020151ffffffff2ac5da973962ebc5e2e51d8b7a2d4bb4fa244aadce6dd19e936ebc88c404b96501000000fd160248304502210091f047c0c69f6febb995aa68e193a57ad3cb2bb4b5b821078fba3ed927890eea022036920ee8e65861b1a6b45c4ac1a98326673d98ebf072354ab98709bb03c92aad032102531fe6068134503d2723133227c867ac8fa6c83c537e9a44c3c5bdbdcb1fe33721031b84c5567b126440995d3ed5aaba0565d71e1834604819ff9c17f5e9d5dd078f096f70656e696e672043096f70656e696e67204151004d700114a65474c10b634862ef42b5c95ebeb67de0fb0d581409b7dcee910ca038c59295b536340cadbc97e737146339d1e38432be90c25b039d9a282afcb507c0d74730440220529dc4f57082f2a0f8d5c28f9fb2d4c96600d7989b7816d57402e2f7eeec6ccc0220171bb9c8e20a806c76b86736a353330d46545099e0ee3476ddce9d36acf2dd7f0347304402207591e03a1fc3ced12deff27c76b0eeae8b932686d6c7aaa2c60639678ce89f2802207c0012aefe9340bf6ec03da8513f939a645accb1795ddb14a0fc964d84959e4503483045022100b6b3430dba83ff943266c83326ce2d899bc8e1528d96b413383d38d8dcdbcb3d02205af6f587c5952cdea8bbcd53e3b9c4e75005d36785cd1227846e3e8782b3a49f03567a760053a5697654937a587aa98800937a557a760052a5697654937a567aa9888b7a6b6b006c6c577a8201488853587a587a7c2103462779ad4aad39514614751a71085f2f10e1c7a593e4e030efb5b8721ce55b0b53aeffffffff01705d1e00000000002200204ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc3326000000000",
+      "script_sig_bytes": [
+        2,
+        534
+      ],
+      "txid": "2744757954d4cf7aa84ea66021b4d967a1b52349d3a5837972c5849a13798f16",
+      "weight": 2692
+    }
+  },
+  "validated_instance": {
+    "deployment_class": "consensus-validated",
+    "evidence_level": "differentially-validated",
+    "n": 3,
+    "policy_result": "rejected: CONST_SCRIPTCODE",
+    "puzzle_signature_bytes": 72,
+    "t": 2
+  },
+  "wrong_key_order": {
+    "consensus": {
+      "accepted": false,
+      "reason": "TestBlockValidity failed: block-script-verify-flag-failed (Script evaluated without error but finished with a false/empty top stack element), input 1 of 7580281569e1d861bc1acf298f345dacffb2896673324e99604902424efe0b66 (wtxid 7580281569e1d861bc1acf298f345dacffb2896673324e99604902424efe0b66), spending 65b904c488bc6e939ed16dcead4a24fab44b2d7a8b1de5e2c5eb623997dac52a:1",
+      "rpc_code": -25
+    },
+    "transaction": {
+      "hex": "02000000022ac5da973962ebc5e2e51d8b7a2d4bb4fa244aadce6dd19e936ebc88c404b96500000000020151ffffffff2ac5da973962ebc5e2e51d8b7a2d4bb4fa244aadce6dd19e936ebc88c404b96501000000fd160248304502210091f047c0c69f6febb995aa68e193a57ad3cb2bb4b5b821078fba3ed927890eea022036920ee8e65861b1a6b45c4ac1a98326673d98ebf072354ab98709bb03c92aad0321031b84c5567b126440995d3ed5aaba0565d71e1834604819ff9c17f5e9d5dd078f2102531fe6068134503d2723133227c867ac8fa6c83c537e9a44c3c5bdbdcb1fe337096f70656e696e672043096f70656e696e67204151004d700114a65474c10b634862ef42b5c95ebeb67de0fb0d581409b7dcee910ca038c59295b536340cadbc97e737146339d1e38432be90c25b039d9a282afcb507c0d74730440220529dc4f57082f2a0f8d5c28f9fb2d4c96600d7989b7816d57402e2f7eeec6ccc0220171bb9c8e20a806c76b86736a353330d46545099e0ee3476ddce9d36acf2dd7f0347304402207591e03a1fc3ced12deff27c76b0eeae8b932686d6c7aaa2c60639678ce89f2802207c0012aefe9340bf6ec03da8513f939a645accb1795ddb14a0fc964d84959e4503483045022100b6b3430dba83ff943266c83326ce2d899bc8e1528d96b413383d38d8dcdbcb3d02205af6f587c5952cdea8bbcd53e3b9c4e75005d36785cd1227846e3e8782b3a49f03567a760053a5697654937a587aa98800937a557a760052a5697654937a567aa9888b7a6b6b006c6c577a8201488853587a587a7c2103462779ad4aad39514614751a71085f2f10e1c7a593e4e030efb5b8721ce55b0b53aeffffffff01705d1e00000000002200204ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc3326000000000",
+      "script_sig_bytes": [
+        2,
+        534
+      ],
+      "txid": "7580281569e1d861bc1acf298f345dacffb2896673324e99604902424efe0b66",
+      "weight": 2692
+    }
+  }
+}

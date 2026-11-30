@@ -48,6 +48,8 @@ python3 tools/kb.py validate
 - [Binohash 2-of-3 subset Core comparison](primitives/binohash-subset-toy.md)
 - [Binohash signed six-mode field matrix](primitives/binohash-signed-sighash-matrix.md)
 - [Binohash reduced two-round subset composition](primitives/binohash-two-round-subsets.md)
+- [Binohash Appendix B single-round resource profile](primitives/binohash-appendix-b-resources.md)
+- [Compact Binohash Appendix B routing](primitives/binohash-appendix-b-compact-routing.md)
 - [Nine-byte Binohash SIGHASH_SINGLE anchor](primitives/binohash-single-anchor.md)
 - [Binohash SIGHASH_SINGLE pinning-skip regression](primitives/binohash-single-bug-pinning-skip.md)
 - [Binohash CODESEPARATOR and FindAndDelete comparison](primitives/binohash-codesep-core.md)

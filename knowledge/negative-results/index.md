@@ -1880,6 +1880,57 @@ produce the same digest, and a repeated index aliases a shorter selection.
 Distinct digests for the 252 canonical subsets therefore do not make an
 unvalidated index vector a canonical or collision-resistant protocol digest.
 
+The printed Appendix B.1 locking script also places the `OP_CHECKMULTISIG`
+dummy above its embedded hash and signature pools. With the Appendix B.2
+caller layout, the first `{2*n-i} OP_ROLL` therefore selects a 20-byte hash
+instead of an index and fails the following four-byte Script-number operation.
+Moving the dummy alone leaves a second defect: after `i` selections, those
+signatures remain above the unselected signature pool, while the matching hash
+pool has shrunk. For `n=3,t=2`, openings A,C with selectors consumed as 0,1
+authenticate commitments 0,2 but forward signatures 0,1 to multisig. The
+corrected generator parks the selected signatures on altstack to insert the
+dummy beneath them and adds `i` to the retained selector before the final
+signature `OP_ROLL` in round `i`. Distinct-opening/nonzero-selector regressions
+check the corrected subset routing. A further terminal-order defect remains
+if the selected public keys retain Appendix B.2's reverse caller order: the
+terminal rolls present them opposite the selected signatures. Reversing the
+top `t` selected keys with depth-`j` `OP_ROLL` for `j=1..t-1` aligns their
+CHECKMULTISIG order. The strict diagnostics do not execute the terminal
+signature check or validate the full protocol. A separate
+[pinned Core fixture](../../tests/data/binohash-appendix-b-legacy-order-v30.3.json)
+does execute a size-adjusted `n=3,t=2` legacy spend with distinct keys:
+selected A,C passes consensus, while swapped keys fail. Its 72-byte puzzle
+check does not establish the profiled 55-byte puzzle or full protocol.
+Strict diagnostics execute every profiled corrected prefix with distinct
+matching HASH160 openings, all `1+3t` caller items and all `2t` auxiliary
+hints, and measure combined peaks of 39/268/322/330 at `n=10/120/147/151`
+after replacing only `OP_CHECKMULTISIG` with clean-stack drops. These
+diagnostics are separately instantiated from the static placeholder script:
+their policy-produced byte/opcode counts match, but literal hash bytes differ.
+Those narrower results do not establish the larger legacy configurations or
+the two-round protocol.
+
+## NR-114: Compact Appendix B routing does not settle two-round feasibility
+
+The [compact one-round routing experiment](../../research/binohash-appendix-b-compact-routing/README.md)
+keeps the dummy before selection but adjusts the shifted depths, and pulls
+Appendix B.2's reverse-pushed keys nearest first. At `n=120,t=8` it reduces
+the policy-produced single-round script from 4,017 to 3,989 bytes and static
+non-push opcodes from 131 to 108. Conditional Core multisig charges fall from
+140 to 117. All 24 `n=4,t=3` selector paths match the corrected baseline's
+final stack, while a size-adjusted `n=3,t=2` distinct-key spend passes Core
+consensus and the swapped-key control fails.
+
+This is a useful one-round improvement, but it leaves the paper's complete
+two-round resource question open. `2*117+13=247` is a naive sum of two
+isolated conditional charges and the paper's 13-opcode pinning stage; it
+exceeds the 201-opcode limit but is **not** a compiled composed script or an
+executed Core trace. Cross-round optimization, leftover-pool cleanup, and
+terminal output validation must be measured together. The static large rows
+remain `locally-reproduced`/`unclassified`; the small Core instance is
+`differentially-validated`/`consensus-validated` only for its 72-byte
+test puzzle and default-policy-rejected under `CONST_SCRIPTCODE`.
+
 A separate nine-byte `SIGHASH_SINGLE` anchor validates the constant-digest
 boundary under Core, but that digest commits to no transaction field.
 
