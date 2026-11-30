@@ -606,10 +606,13 @@ full script and actual grind distribution before drawing protocol conclusions.
 An [Appendix B.1 static profile](../research/binohash-appendix-b-resources/README.md)
 now measures policy-produced single-round locking scripts after correcting the
 printed listing's misplaced multisig dummy and signature-selector offset:
-3,981 bytes for `n=120,t=8` and a conditional 117-opcode Core charge if its
+3,993 bytes for `n=120,t=8` and a conditional 124-opcode Core charge if its
 multisig executes. The correction parks `t` selected signatures on the alt
 stack, inserts the dummy below them, restores them, and adds the selected-prefix
-length `i` to the retained selector in each round. The printed pre-loop placement instead
+length `i` to the retained selector in each round. It also reverses the top
+`t` selected public keys before the puzzle key so the terminal key order
+matches the selected signatures while preserving Appendix B.2's caller order.
+The printed pre-loop placement instead
 shifts the first selector onto a 20-byte hash and cannot reach the intended
 terminal check; relocating only the dummy can authenticate a different subset
 than the signatures forwarded to multisig.
@@ -622,7 +625,9 @@ legacy signatures or establish a consensus verdict. The static-profile values
 are deterministic placeholder data. The diagnostic and static policy-produced
 scripts have equal byte/opcode counts at each row but different literal hash
 bytes; a separate distinct-opening nonzero-selector regression checks the
-pre-multisig signature subset. The acceptance criterion for
+pre-multisig signature subset. A distinct-key pinned Core fixture needs a
+test-only puzzle-signature size matching an actual DER-plus-sighash item;
+this profile's fixed 55-byte size does not supply such a verdict. The acceptance criterion for
 the remaining resource gap is a complete two-round signed spend with exact
 locking bytes, unlocking serialization, full composed stack peak, Core opcode
 charge and consensus/policy verdicts.

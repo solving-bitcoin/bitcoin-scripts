@@ -11,17 +11,20 @@ The printed Appendix pushes the multisig dummy above the embedded pools, so
 its first selector roll reaches a 20-byte hash instead of the caller's index.
 The local generator instead parks the selected signatures on the alt stack,
 inserts the dummy immediately below them, and restores them. This adds `2t`
-opcodes while preserving the subsequent puzzle and pubkey offsets. The
+alt-stack opcodes while preserving the subsequent puzzle and pubkey offsets. The
 signature pool also retains the `i` signatures selected in earlier rounds;
 round `i` therefore adds `i` to the shrinking-pool selector before its final
 signature `OP_ROLL`. Without this offset, distinct nonzero selections can
 authenticate one commitment subset while forwarding another signature subset.
+Appendix B.2 supplies selected keys in reverse order; the terminal rolls
+otherwise expose them opposite the selected signatures. Depth-`j` rolls for
+`j=1..t-1` reverse the selected key block before the puzzle key is pushed.
 
-At `n=120,t=8`, the final policy-produced locking script is 3,981 bytes,
-versus the paper's approximate 3,964-byte single-round expression. It has 108
-serialized non-push opcodes and would incur a 117-opcode Core count if its
+At `n=120,t=8`, the final policy-produced locking script is 3,993 bytes,
+versus the paper's approximate 3,964-byte single-round expression. It has 115
+serialized non-push opcodes and would incur a 124-opcode Core count if its
 `OP_CHECKMULTISIG` with nine public keys executes. The `n=147` and `n=151`
-scripts are 4,834 and 4,958 bytes, 33 bytes above the corresponding paper
+scripts are 4,846 and 4,970 bytes, 45 bytes above the corresponding paper
 approximations. Number-push encoding changes across pool-size boundaries;
 the approximate formula is not an exact byte budget. These are one-round
 figures and exclude pinning and a second round.
@@ -45,7 +48,9 @@ defines the cost boundary and Core opcode accounting. The diagnostic locally
 reproduces stack selection and cleanup; one `n=3,t=2` zero-selector regression
 checks the exact pre-multisig operand order, another checks distinct openings
 with a nonzero selector, and `n=4,t=3` covers all 24 shrinking-pool selector
-paths. Neither
-executes legacy ECDSA, classifies deployment, serializes unlocking data, or
-establishes a complete transaction or full protocol margin under
+paths. A distinct-key pinned Core fixture would require a test-only size check
+matching an actual puzzle DER-plus-sighash item instead of the measured
+generator's fixed 55 bytes. No Core consensus or relay-policy verdict is
+claimed by this profile. These results do not classify deployment, serialize unlocking data, or
+establish a complete transaction or full protocol margin under
 [OP-011](../open-problems.md#op-011--reproduce-binohash).

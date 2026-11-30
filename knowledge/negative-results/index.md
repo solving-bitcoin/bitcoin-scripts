@@ -1891,8 +1891,12 @@ authenticate commitments 0,2 but forward signatures 0,1 to multisig. The
 corrected generator parks the selected signatures on altstack to insert the
 dummy beneath them and adds `i` to the retained selector before the final
 signature `OP_ROLL` in round `i`. Distinct-opening/nonzero-selector regressions
-check the corrected subset routing; they do not execute the terminal signature
-check or validate the full protocol.
+check the corrected subset routing. A further terminal-order defect remains
+if the selected public keys retain Appendix B.2's reverse caller order: the
+terminal rolls present them opposite the selected signatures. Reversing the
+top `t` selected keys with depth-`j` `OP_ROLL` for `j=1..t-1` aligns their
+CHECKMULTISIG order. The strict diagnostics do not execute the terminal
+signature check or validate the full protocol.
 Strict diagnostics execute every profiled corrected prefix with distinct
 matching HASH160 openings, all `1+3t` caller items and all `2t` auxiliary
 hints, and measure combined peaks of 38/267/321/329 at `n=10/120/147/151`

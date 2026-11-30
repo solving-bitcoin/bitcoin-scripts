@@ -86,13 +86,14 @@ differ, though both are rejected by default relay policy.
 The separate [Appendix B.1 resource profile](../../research/binohash-appendix-b-resources/README.md)
 compiles a stack-corrected single-round locking script with deterministic
 placeholder data. It relocates the printed listing's misplaced multisig dummy
-below the selected signatures using `2t` alt-stack opcodes and offsets round
-`i`'s final signature roll by the `i` previously selected signatures.
+below the selected signatures using `2t` alt-stack opcodes, offsets round
+`i`'s final signature roll by the `i` previously selected signatures, and
+reverses the selected key block before adding the puzzle key.
 At `n=120,t=8`, it measures
-<!-- metric:binohash_appendix_b_n120_lock -->3981<!-- /metric:binohash_appendix_b_n120_lock -->
+<!-- metric:binohash_appendix_b_n120_lock -->3993<!-- /metric:binohash_appendix_b_n120_lock -->
 policy-produced bytes and
-<!-- metric:binohash_appendix_b_n120_static_ops -->108<!-- /metric:binohash_appendix_b_n120_static_ops -->
-static non-push opcodes. The conditional Core charge is 117 if
+<!-- metric:binohash_appendix_b_n120_static_ops -->115<!-- /metric:binohash_appendix_b_n120_static_ops -->
+static non-push opcodes. The conditional Core charge is 124 if
 `OP_CHECKMULTISIG` executes. It builds no unlocking
 script or transaction and remains `unclassified` for execution.
 Appendix B.2 requires 25 coexisting legacy script-entry data items at

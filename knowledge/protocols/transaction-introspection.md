@@ -77,8 +77,11 @@ It corrects the printed listing's pre-loop multisig dummy, which shifts the
 first selector onto a hash, by inserting the dummy below the selected
 signatures after the loop. Round `i` also offsets the signature roll by the
 `i` already selected signatures; otherwise authenticated commitments can
-name a different signature subset. At `n=120,t=8` the corrected fragment is 3,981 bytes
-with 108 static non-push opcodes and a conditional 117-opcode Core count if its
+name a different signature subset. The selected public keys are reversed before
+the puzzle key is pushed so their CHECKMULTISIG order matches the selected
+signatures while retaining Appendix B.2's reverse caller pushes. At
+`n=120,t=8` the corrected fragment is 3,993 bytes
+with 115 static non-push opcodes and a conditional 124-opcode Core count if its
 nine-key `OP_CHECKMULTISIG` executes.
 Appendix B.2 requires 25 legacy caller items at `t=8`, including 16
 auxiliary pubkey/preimage hints. The strict diagnostic supplies all 25 and
@@ -86,8 +89,10 @@ measures a 267-item combined peak with distinct matching openings, but replaces
 the disabled tapscript `OP_CHECKMULTISIG` with clean-stack drops. The diagnostic
 is a separate policy-compiled instantiation with equal byte/opcode counts to
 the static placeholder script but different literal hash bytes. Nonzero-selector
-regressions check the pre-multisig signature subset. Its
-signatures remain placeholders and no complete legacy spend is built; these are not
+regressions check the pre-multisig signature subset. Its signatures remain
+placeholders; a distinct-key Core fixture would require a test-only puzzle
+size matching an actual DER-plus-sighash signature. No complete legacy spend
+is established by this profile; these are not
 two-round protocol costs or a consensus verdict.
 
 The [raw sighash-byte census](../primitives/binohash-sighash-flags.md)
