@@ -605,19 +605,24 @@ full script and actual grind distribution before drawing protocol conclusions.
 
 An [Appendix B.1 static profile](../research/binohash-appendix-b-resources/README.md)
 now measures policy-produced single-round locking scripts after correcting the
-printed listing's misplaced multisig dummy: 3,966 bytes for `n=120,t=8` and a
-conditional 109-opcode Core charge if its multisig executes. The correction
-parks `t` selected signatures on the alt stack, inserts the dummy below them,
-and restores them, adding `2t` opcodes. The printed pre-loop placement instead
+printed listing's misplaced multisig dummy and signature-selector offset:
+3,981 bytes for `n=120,t=8` and a conditional 117-opcode Core charge if its
+multisig executes. The correction parks `t` selected signatures on the alt
+stack, inserts the dummy below them, restores them, and adds the selected-prefix
+length `i` to the retained selector in each round. The printed pre-loop placement instead
 shifts the first selector onto a 20-byte hash and cannot reach the intended
-terminal check.
+terminal check; relocating only the dummy can authenticate a different subset
+than the signatures forwarded to multisig.
 Appendix B.2 requires 25 legacy entry items per `t=8` round, including 16
 auxiliary pubkey/preimage hints. Strict diagnostics now supply all caller items
-with matching HASH160 openings and measure combined main-plus-alt-stack peaks
+with distinct deterministic matching HASH160 openings and measure combined main-plus-alt-stack peaks
 of 38/267/321/329 for `n=10/120/147/151`. They replace the disabled tapscript
-`OP_CHECKMULTISIG` with clean-stack checks and drops, so they do not execute
+`OP_CHECKMULTISIG` with clean-stack drops, so they do not execute
 legacy signatures or establish a consensus verdict. The static-profile values
-are deterministic placeholder data. The acceptance criterion for
+are deterministic placeholder data. The diagnostic and static policy-produced
+scripts have equal byte/opcode counts at each row but different literal hash
+bytes; a separate distinct-opening nonzero-selector regression checks the
+pre-multisig signature subset. The acceptance criterion for
 the remaining resource gap is a complete two-round signed spend with exact
 locking bytes, unlocking serialization, full composed stack peak, Core opcode
 charge and consensus/policy verdicts.

@@ -75,14 +75,18 @@ A separate [Appendix B.1 resource profile](../primitives/binohash-appendix-b-res
 measures one policy-compiled single-round locking script at four pool sizes.
 It corrects the printed listing's pre-loop multisig dummy, which shifts the
 first selector onto a hash, by inserting the dummy below the selected
-signatures after the loop. At `n=120,t=8` the corrected fragment is 3,966 bytes
-with 100 static non-push opcodes and a conditional 109-opcode Core count if its
+signatures after the loop. Round `i` also offsets the signature roll by the
+`i` already selected signatures; otherwise authenticated commitments can
+name a different signature subset. At `n=120,t=8` the corrected fragment is 3,981 bytes
+with 108 static non-push opcodes and a conditional 117-opcode Core count if its
 nine-key `OP_CHECKMULTISIG` executes.
 Appendix B.2 requires 25 legacy caller items at `t=8`, including 16
 auxiliary pubkey/preimage hints. The strict diagnostic supplies all 25 and
-measures a 267-item combined peak with matching openings, but replaces the
-disabled tapscript `OP_CHECKMULTISIG` with clean-stack drops. A separate small
-regression checks the exact pre-multisig operand order. Its
+measures a 267-item combined peak with distinct matching openings, but replaces
+the disabled tapscript `OP_CHECKMULTISIG` with clean-stack drops. The diagnostic
+is a separate policy-compiled instantiation with equal byte/opcode counts to
+the static placeholder script but different literal hash bytes. Nonzero-selector
+regressions check the pre-multisig signature subset. Its
 signatures remain placeholders and no complete legacy spend is built; these are not
 two-round protocol costs or a consensus verdict.
 

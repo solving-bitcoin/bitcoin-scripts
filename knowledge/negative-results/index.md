@@ -1884,15 +1884,22 @@ The printed Appendix B.1 locking script also places the `OP_CHECKMULTISIG`
 dummy above its embedded hash and signature pools. With the Appendix B.2
 caller layout, the first `{2*n-i} OP_ROLL` therefore selects a 20-byte hash
 instead of an index and fails the following four-byte Script-number operation.
-The static resource profile corrects this by parking the selected signatures
-on the alt stack, inserting the dummy below them, and restoring them. That
-correction establishes a coherent generated layout, not execution of the
-terminal signature check or validation of the full protocol.
-Strict diagnostics now execute every profiled corrected prefix with matching
-HASH160 openings, all `1+3t` caller items and all `2t` auxiliary hints. They
-verify the exact terminal operand order and measure combined peaks of
-38/267/321/329 at `n=10/120/147/151` after replacing only `OP_CHECKMULTISIG`
-with clean-stack checks and drops. Those narrower results do not cure the
+Moving the dummy alone leaves a second defect: after `i` selections, those
+signatures remain above the unselected signature pool, while the matching hash
+pool has shrunk. For `n=3,t=2`, openings A,C with selectors consumed as 0,1
+authenticate commitments 0,2 but forward signatures 0,1 to multisig. The
+corrected generator parks the selected signatures on altstack to insert the
+dummy beneath them and adds `i` to the retained selector before the final
+signature `OP_ROLL` in round `i`. Distinct-opening/nonzero-selector regressions
+check the corrected subset routing; they do not execute the terminal signature
+check or validate the full protocol.
+Strict diagnostics execute every profiled corrected prefix with distinct
+matching HASH160 openings, all `1+3t` caller items and all `2t` auxiliary
+hints, and measure combined peaks of 38/267/321/329 at `n=10/120/147/151`
+after replacing only `OP_CHECKMULTISIG` with clean-stack drops. These
+diagnostics are separately instantiated from the static placeholder script:
+their policy-produced byte/opcode counts match, but literal hash bytes differ.
+Those narrower results do not cure the
 missing legacy signature, transaction, or two-round protocol evidence.
 
 A separate nine-byte `SIGHASH_SINGLE` anchor validates the constant-digest

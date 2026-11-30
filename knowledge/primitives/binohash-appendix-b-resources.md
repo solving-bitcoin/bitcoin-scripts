@@ -11,13 +11,17 @@ The printed Appendix pushes the multisig dummy above the embedded pools, so
 its first selector roll reaches a 20-byte hash instead of the caller's index.
 The local generator instead parks the selected signatures on the alt stack,
 inserts the dummy immediately below them, and restores them. This adds `2t`
-opcodes while preserving the subsequent puzzle and pubkey offsets.
+opcodes while preserving the subsequent puzzle and pubkey offsets. The
+signature pool also retains the `i` signatures selected in earlier rounds;
+round `i` therefore adds `i` to the shrinking-pool selector before its final
+signature `OP_ROLL`. Without this offset, distinct nonzero selections can
+authenticate one commitment subset while forwarding another signature subset.
 
-At `n=120,t=8`, the final policy-produced locking script is 3,966 bytes,
-versus the paper's approximate 3,964-byte single-round expression. It has 100
-serialized non-push opcodes and would incur a 109-opcode Core count if its
+At `n=120,t=8`, the final policy-produced locking script is 3,981 bytes,
+versus the paper's approximate 3,964-byte single-round expression. It has 108
+serialized non-push opcodes and would incur a 117-opcode Core count if its
 `OP_CHECKMULTISIG` with nine public keys executes. The `n=147` and `n=151`
-scripts are 4,819 and 4,943 bytes, 18 bytes above the corresponding paper
+scripts are 4,834 and 4,958 bytes, 33 bytes above the corresponding paper
 approximations. Number-push encoding changes across pool-size boundaries;
 the approximate formula is not an exact byte budget. These are one-round
 figures and exclude pinning and a second round.
@@ -30,12 +34,17 @@ all `1 + 3t` Appendix B.2 legacy script-entry
 items per round: one puzzle signature, `t` indices, and `2t` auxiliary
 pubkey/preimage hints. This is 16 items with 10 hints for `t=5`, or 25 items
 with 16 hints for `t=8`; all would coexist at entry. They are scriptSig data,
-not SegWit witness items. With matching HASH160 openings and the terminal
-`OP_CHECKMULTISIG` replaced by clean-stack drops, strict execution
+not SegWit witness items. The diagnostic uses distinct deterministic openings
+and HASH160 commitments, whereas the static size profile uses distinct hash
+placeholders. The separately policy-compiled scripts have equal byte and
+non-push-opcode counts for each row but different literal bytes. With the
+terminal `OP_CHECKMULTISIG` replaced by clean-stack drops, strict execution
 measures combined peaks of 38/267/321/329 for `n=10/120/147/151`. The report
 therefore marks interpreter execution true. The [implementation README](../../research/binohash-appendix-b-resources/README.md)
 defines the cost boundary and Core opcode accounting. The diagnostic locally
 reproduces stack selection and cleanup; a separate `n=3,t=2` regression checks
-the exact pre-multisig operand order. Neither executes legacy ECDSA,
-classify deployment, serialize unlocking data, or establish a complete
-transaction or full protocol margin under [OP-011](../open-problems.md#op-011--reproduce-binohash).
+the exact pre-multisig operand order with distinct openings and a nonzero
+selector, and `n=4,t=3` covers all 24 shrinking-pool selector paths. Neither
+executes legacy ECDSA, classifies deployment, serializes unlocking data, or
+establishes a complete transaction or full protocol margin under
+[OP-011](../open-problems.md#op-011--reproduce-binohash).

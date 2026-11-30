@@ -86,20 +86,23 @@ differ, though both are rejected by default relay policy.
 The separate [Appendix B.1 resource profile](../../research/binohash-appendix-b-resources/README.md)
 compiles a stack-corrected single-round locking script with deterministic
 placeholder data. It relocates the printed listing's misplaced multisig dummy
-below the selected signatures using `2t` alt-stack opcodes.
+below the selected signatures using `2t` alt-stack opcodes and offsets round
+`i`'s final signature roll by the `i` previously selected signatures.
 At `n=120,t=8`, it measures
-<!-- metric:binohash_appendix_b_n120_lock -->3966<!-- /metric:binohash_appendix_b_n120_lock -->
+<!-- metric:binohash_appendix_b_n120_lock -->3981<!-- /metric:binohash_appendix_b_n120_lock -->
 policy-produced bytes and
-<!-- metric:binohash_appendix_b_n120_static_ops -->100<!-- /metric:binohash_appendix_b_n120_static_ops -->
-static non-push opcodes. The conditional Core charge is 109 if
+<!-- metric:binohash_appendix_b_n120_static_ops -->108<!-- /metric:binohash_appendix_b_n120_static_ops -->
+static non-push opcodes. The conditional Core charge is 117 if
 `OP_CHECKMULTISIG` executes. It builds no unlocking
 script or transaction and remains `unclassified` for execution.
 Appendix B.2 requires 25 coexisting legacy script-entry data items at
 `t=8`, including 16 auxiliary pubkey/preimage hints. The strict diagnostic
-supplies all 25 items with matching openings and measures a 267-item combined
+supplies all 25 items with distinct matching openings and measures a 267-item combined
 main-plus-alt-stack peak after replacing only the disabled tapscript
-`OP_CHECKMULTISIG` with clean-stack drops; a separate small regression checks
-the exact pre-multisig operand order. Execution remains
+`OP_CHECKMULTISIG` with clean-stack drops. It is a separate policy-compiled
+instantiation: byte/opcode counts equal the static placeholder script, while
+literal hash bytes differ. Distinct-opening/nonzero-selector regressions check
+the exact pre-multisig signature subset. Execution remains
 `unclassified`; no legacy signature or complete spend is validated.
 
 The focused tests cover opcode-boundary deletion, subset-dependent digests,
