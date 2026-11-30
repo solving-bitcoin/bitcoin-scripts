@@ -8502,7 +8502,7 @@
         "signature-size-constraint"
       ],
       "security": "Static rows contain DER-shaped signature and hash placeholders; strict tapscript diagnostics replace CHECKMULTISIG with clean-stack drops. A separate n=3,t=2 funded Core spend checks real distinct signatures and keys with a test-only 72-byte puzzle-size condition, but does not establish the profiled 55-byte puzzle, pinning, two rounds, or collision security.",
-      "stack_contract": "The dummy is pushed above embedded pools before selection but below every selected signature. All index, hash, preimage, and signature rolls include the dummy offset. The selected public keys are pulled nearest first from Appendix B.2 reverse caller pushes, matching CHECKMULTISIG signature pop order. The static byte boundary supplies zero caller/hint items. Each strict diagnostic supplies all 1+3t coexisting legacy entry items: one puzzle signature operand, t indices, and 2t auxiliary pubkey/preimage hints. At n=120,t=8 that is 25 items and 16 hints; combined main-plus-alt peak is 268. Terminal CHECKMULTISIG is not executed for static rows.",
+      "stack_contract": "The dummy is pushed above embedded pools before selection but below every selected signature. Each numeric selector must satisfy 0 <= s < n-i before pool routing; canonical Script-number encoding is not enforced. All index, hash, preimage, and signature rolls include the dummy offset. The selected public keys are pulled nearest first from Appendix B.2 reverse caller pushes, matching CHECKMULTISIG signature pop order. The static byte boundary supplies zero caller/hint items. Each strict diagnostic supplies all 1+3t coexisting legacy entry items: one puzzle signature operand, t indices, and 2t auxiliary pubkey/preimage hints. At n=120,t=8 that is 25 items and 16 hints; combined main-plus-alt peak is 269. A successful CHECKMULTISIG leaves 2(n-t) unselected pool items beneath the terminal Boolean, requiring cleanup for CLEANSTACK composition. Terminal CHECKMULTISIG is not executed for static rows.",
       "configurations": [
         {
           "id": "n120-t8-single-round-compact",
@@ -8511,9 +8511,9 @@
             "pool_signatures": 120,
             "selected_signatures": 8,
             "rounds": 1,
-            "baseline_script_bytes": 3993,
-            "baseline_static_non_push_opcodes": 115,
-            "core_opcode_charge_if_multisig_reached": 101,
+            "baseline_script_bytes": 4017,
+            "baseline_static_non_push_opcodes": 131,
+            "core_opcode_charge_if_multisig_reached": 117,
             "static_profile_input_items": 0,
             "static_profile_hint_items": 0,
             "required_legacy_entry_items": 25,
@@ -8525,13 +8525,13 @@
             "strict_diagnostic_entry_items": 25,
             "strict_diagnostic_auxiliary_hint_items": 16
           },
-          "includes": "fragment-only: one policy-produced compact Appendix B.1 locking script including embedded placeholder signature/hash pools, corrected dummy/selector/key routing, 55-byte puzzle size predicate and terminal CHECKMULTISIG; excludes caller pushes, unlocking serialization, pinning, second round and transaction; separate strict tapscript diagnostic supplies all 25 legacy caller items including 16 auxiliary hints with distinct matching openings, replaces CHECKMULTISIG with clean-stack drops and measures a 268-item combined peak; n=3,t=2 size-adjusted Core fixture is separate",
-          "script_bytes": 3965,
+          "includes": "fragment-only: one policy-produced compact Appendix B.1 locking script including embedded placeholder signature/hash pools, numeric selector range checks, corrected dummy/selector/key routing, 55-byte puzzle size predicate and terminal CHECKMULTISIG; excludes caller pushes, unlocking serialization, pinning, second round and transaction; separate strict tapscript diagnostic supplies all 25 legacy caller items including 16 auxiliary hints with distinct matching openings, replaces CHECKMULTISIG with clean-stack drops and measures a 269-item combined peak; n=3,t=2 size-adjusted Core fixture is separate",
+          "script_bytes": 3989,
           "witness_bytes": null,
           "witness_bytes_max": null,
-          "max_stack_items": 268,
+          "max_stack_items": 269,
           "executed_opcodes": null,
-          "static_non_push_opcodes": 92,
+          "static_non_push_opcodes": 108,
           "validation_weight": null,
           "setup_script_bytes": null,
           "per_use_script_bytes": null,
@@ -8543,7 +8543,8 @@
       ],
       "limitations": [
         "At n=120,t=8, compact routing saves 28 bytes and 23 static non-push opcodes versus the matched baseline but raises isolated strict peak by one item",
-        "A naive two-round-plus-pinning sum is 215 conditional Core charges; no exact compiled two-round feasibility or cleanup bound follows from this single-round comparison",
+        "A naive two-round-plus-pinning sum is 247 conditional Core charges; no exact compiled two-round feasibility or cleanup bound follows from this single-round comparison",
+        "Numeric selector bounds are enforced, but canonical Script-number encoding is not; 2(n-t) residual pool items require cleanup for CLEANSTACK composition",
         "The size-adjusted n=3,t=2 Core spend is consensus-validated but default-policy-rejected under CONST_SCRIPTCODE; it does not validate the 55-byte puzzle or larger pool rows"
       ],
       "open_problems": [

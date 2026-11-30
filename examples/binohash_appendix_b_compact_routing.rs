@@ -15,10 +15,12 @@ use bitcoin::{
     hashes::{hash160, Hash},
     script::Instruction,
 };
+#[cfg(test)]
+use bitcoin_lab::support::script::Script;
 use bitcoin_lab::support::{
     execution::execute_raw_script_with_inputs_strict,
     provenance,
-    script::{script, Script, ScriptCompilation},
+    script::{script, ScriptCompilation},
 };
 use serde_json::{json, Value};
 
@@ -260,8 +262,19 @@ mod tests {
         let mut bad_opening = valid.clone();
         bad_opening[3] = b"wrong C".to_vec();
         assert!(!execute_raw_script_with_inputs_strict(script.clone(), bad_opening).success);
-        let mut short_puzzle = valid;
+        let mut short_puzzle = valid.clone();
         short_puzzle[0].pop();
-        assert!(!execute_raw_script_with_inputs_strict(script, short_puzzle).success);
+        assert!(!execute_raw_script_with_inputs_strict(script.clone(), short_puzzle).success);
+        for (position, selector) in [
+            (6, vec![n as u8]),
+            (6, vec![0x81]),
+            (5, vec![(n - 1) as u8]),
+            (5, vec![0x81]),
+        ] {
+            let mut caller = valid.clone();
+            caller[position] = selector;
+            let result = execute_raw_script_with_inputs_strict(script.clone(), caller);
+            assert!(!result.success, "invalid selector accepted: {result}");
+        }
     }
 }

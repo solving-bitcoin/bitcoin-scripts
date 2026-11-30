@@ -20,7 +20,8 @@ pub(crate) fn compact_locking_script(
             // The dummy adds one depth to the caller index and hash/preimage
             // rolls; it remains below every signature promoted by the loop.
             { 2 * n - i + 1 } OP_ROLL
-            { n - i } OP_MIN
+            // Reject values that could route outside the shrinking pool.
+            OP_DUP OP_0 { n - i } OP_WITHIN OP_VERIFY
             OP_DUP
             { n + 2 } OP_ADD OP_ROLL
             { 2 * n + t - 2 * i + 1 } OP_ROLL

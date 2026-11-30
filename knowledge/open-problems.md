@@ -639,12 +639,12 @@ charge and consensus/policy verdicts.
 An [alternate compact routing profile](../research/binohash-appendix-b-compact-routing/README.md)
 keeps the dummy before the loop with corrected depths and pulls the caller's
 keys nearest first. It removes the alt-stack round trip and terminal key
-reversal: at `n=120,t=8`, the final one-round script is 3,965 bytes with 92
-static non-push opcodes and a conditional 101-opcode Core charge. Its strict
-diagnostic includes all 25 caller items/16 hints and peaks at 268 combined
+reversal: at `n=120,t=8`, the final one-round script is 3,989 bytes with 108
+static non-push opcodes and a conditional 117-opcode Core charge. Its strict
+diagnostic includes all 25 caller items/16 hints and peaks at 269 combined
 items. A separate `n=3,t=2` distinct-key Core spend passes consensus with a
 test-only 72-byte puzzle check. The large static rows remain `unclassified`.
-Even `2*101+13=215` from two isolated compact rounds plus the paper's
+Even `2*117+13=247` from two isolated compact rounds plus the paper's
 pinning count exceeds 201; this is a non-compositional estimate, so the
 complete locking script and leftover-pool cleanup still require measurement.
 

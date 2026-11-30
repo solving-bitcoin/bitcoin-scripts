@@ -17337,7 +17337,7 @@ fn binohash_appendix_b_compact_metrics_are_current() {
         assert_eq!(row["strict_diagnostic_auxiliary_hint_items"], 2 * t);
         assert_eq!(
             row["strict_diagnostic_combined_stack_peak"],
-            2 * n + 3 * t + 4
+            2 * n + 3 * t + 5
         );
         assert!(row["compact_bytes"].as_u64().unwrap() < row["baseline_bytes"].as_u64().unwrap());
         assert!(

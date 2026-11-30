@@ -113,10 +113,10 @@ Default policy rejects the valid spend under `CONST_SCRIPTCODE`.
 The separate [compact Appendix B routing experiment](../../research/binohash-appendix-b-compact-routing/README.md)
 keeps the dummy before selection with corrected depths and pulls the caller's
 selected keys nearest first. At `n=120,t=8`, its one-round policy-produced
-script is <!-- metric:binohash_appendix_b_compact_n120_lock -->3965<!-- /metric:binohash_appendix_b_compact_n120_lock -->
-bytes with <!-- metric:binohash_appendix_b_compact_n120_static_ops -->92<!-- /metric:binohash_appendix_b_compact_n120_static_ops -->
-static non-push opcodes; conditional Core charge is 101. Its strict tapscript
-diagnostic includes all 25 caller items/16 auxiliary hints and peaks at 268
+script is <!-- metric:binohash_appendix_b_compact_n120_lock -->3989<!-- /metric:binohash_appendix_b_compact_n120_lock -->
+bytes with <!-- metric:binohash_appendix_b_compact_n120_static_ops -->108<!-- /metric:binohash_appendix_b_compact_n120_static_ops -->
+static non-push opcodes; conditional Core charge is 117. Its strict tapscript
+diagnostic includes all 25 caller items/16 auxiliary hints and peaks at 269
 combined items with legacy `OP_CHECKMULTISIG` replaced. A size-adjusted
 `n=3,t=2` funded Core fixture validates distinct-key order but not the
 profiled 55-byte puzzle or a composable two-round protocol.

@@ -16,8 +16,8 @@ def report_passed(report):
     fixture = report.get("fixture", {})
     return (baseline.report_passed(report) and
             report.get("routing_layout") == "pre-loop-dummy-adjusted-depths" and
-            fixture.get("redeem_script_bytes") == 357 and
-            report.get("valid", {}).get("transaction", {}).get("weight") == 2648)
+            fixture.get("redeem_script_bytes") == 363 and
+            report.get("valid", {}).get("transaction", {}).get("weight") == 2672)
 
 
 def main():
