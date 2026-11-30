@@ -23,6 +23,29 @@ covers those boundaries. See [OP-011](../open-problems.md#op-011--reproduce-bino
 the pinned [rust-bitcoin source](https://docs.rs/bitcoin/0.32.102/src/bitcoin/crypto/sighash.rs.html#1015),
 and [Bitcoin Core v30.3's interpreter](https://github.com/bitcoin/bitcoin/blob/49faec4f87f5cd19c88db01a82e5c68b087c8227/src/script/interpreter.cpp).
 
+## NR-112: Corrected Binohash rounds exceed the legacy opcode budget when composed
+
+The [two-round resource report](../../research/binohash-two-round-resources/README.md)
+places two corrected Appendix B.1 rounds and the paper's 13-opcode Stage 1
+syntax in one final policy-produced script. Raw concatenation is
+**structurally non-composable**: `OP_CHECKMULTISIG` leaves `2(n-t)` unselected
+hash/signature pool items above the next round's caller data. A strict
+stack-only `n=3,t=2` diagnostic fails without cleanup and succeeds when the
+leftovers are removed. The diagnostic substitutes signature checks and is not
+a legacy consensus spend.
+
+At `n=120,t=8`, raw concatenation has 8,236 bytes and **276 static non-push
+opcodes**. Clearing both unselected pools yields 8,462 bytes and **502 static
+non-push opcodes**. Both already exceed Bitcoin's 201-opcode legacy consensus
+rule before either `OP_CHECKMULTISIG` adds its public-key charge. The cleared
+`n=147/151` variants also exceed the 10,000-byte script limit (10,222/10,478
+bytes). These generated layouts are `locally-reproduced` and
+`consensus-incompatible` by exact serialized counts against the documented
+consensus rules. This is not a lower bound for every possible Binohash
+algorithm; a different representation of the pool and caller state could
+change the cost. No valid signatures, funded spend, or collision-security
+claim is established. See [OP-011](../open-problems.md#op-011--reproduce-binohash).
+
 ## NR-113: Canonical Zeckendorf validation costs more than matched power-of-two binary
 
 The [canonical Zeckendorf decoder](../primitives/zeckendorf.md) adds
@@ -1879,6 +1902,36 @@ In a fixed 10-choose-5 host probe, permutations of the same selected set
 produce the same digest, and a repeated index aliases a shorter selection.
 Distinct digests for the 252 canonical subsets therefore do not make an
 unvalidated index vector a canonical or collision-resistant protocol digest.
+
+The printed Appendix B.1 locking script also places the `OP_CHECKMULTISIG`
+dummy above its embedded hash and signature pools. With the Appendix B.2
+caller layout, the first `{2*n-i} OP_ROLL` therefore selects a 20-byte hash
+instead of an index and fails the following four-byte Script-number operation.
+Moving the dummy alone leaves a second defect: after `i` selections, those
+signatures remain above the unselected signature pool, while the matching hash
+pool has shrunk. For `n=3,t=2`, openings A,C with selectors consumed as 0,1
+authenticate commitments 0,2 but forward signatures 0,1 to multisig. The
+corrected generator parks the selected signatures on altstack to insert the
+dummy beneath them and adds `i` to the retained selector before the final
+signature `OP_ROLL` in round `i`. Distinct-opening/nonzero-selector regressions
+check the corrected subset routing. A further terminal-order defect remains
+if the selected public keys retain Appendix B.2's reverse caller order: the
+terminal rolls present them opposite the selected signatures. Reversing the
+top `t` selected keys with depth-`j` `OP_ROLL` for `j=1..t-1` aligns their
+CHECKMULTISIG order. The strict diagnostics do not execute the terminal
+signature check or validate the full protocol. A separate
+[pinned Core fixture](../../tests/data/binohash-appendix-b-legacy-order-v30.3.json)
+does execute a size-adjusted `n=3,t=2` legacy spend with distinct keys:
+selected A,C passes consensus, while swapped keys fail. Its 72-byte puzzle
+check does not establish the profiled 55-byte puzzle or full protocol.
+Strict diagnostics execute every profiled corrected prefix with distinct
+matching HASH160 openings, all `1+3t` caller items and all `2t` auxiliary
+hints, and measure combined peaks of 39/268/322/330 at `n=10/120/147/151`
+after replacing only `OP_CHECKMULTISIG` with clean-stack drops. These
+diagnostics are separately instantiated from the static placeholder script:
+their policy-produced byte/opcode counts match, but literal hash bytes differ.
+Those narrower results do not establish the larger legacy configurations or
+the two-round protocol.
 
 A separate nine-byte `SIGHASH_SINGLE` anchor validates the constant-digest
 boundary under Core, but that digest commits to no transaction field.

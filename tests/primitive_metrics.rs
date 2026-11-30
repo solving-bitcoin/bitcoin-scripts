@@ -17247,6 +17247,116 @@ fn adler32_state_metrics_are_current() {
 }
 
 #[test]
+fn binohash_appendix_b_resource_metrics_are_current() {
+    use bitcoin_lab::support::provenance;
+    let report: serde_json::Value =
+        serde_json::from_str(include_str!("data/binohash-appendix-b-resources.json")).unwrap();
+    assert_eq!(
+        report["experiment"],
+        "binohash-appendix-b-single-round-static"
+    );
+    assert_eq!(
+        report["compiler"]["commit"],
+        provenance::compiler().unwrap().commit
+    );
+    assert_eq!(
+        report["available_interpreter"]["commit"],
+        provenance::interpreter().unwrap().commit
+    );
+    assert_eq!(report["interpreter_executed"], true);
+    for config in report["configurations"].as_array().unwrap() {
+        let t = config["t"].as_u64().unwrap();
+        assert_eq!(config["static_profile_input_items"], 0);
+        assert_eq!(config["static_profile_hint_items"], 0);
+        assert_eq!(config["required_legacy_entry_items"], 1 + 3 * t);
+        assert_eq!(config["required_legacy_auxiliary_hint_items"], 2 * t);
+        assert_eq!(config["strict_diagnostic_entry_items"], 1 + 3 * t);
+        assert_eq!(config["strict_diagnostic_auxiliary_hint_items"], 2 * t);
+        let n = config["n"].as_u64().unwrap();
+        assert_eq!(
+            config["strict_diagnostic_combined_stack_peak"],
+            2 * n + 3 * t + 4
+        );
+        assert_eq!(
+            config["strict_diagnostic_policy_compiled_prefix_bytes_including_multisig"],
+            config["policy_compiled_locking_script_bytes"]
+        );
+        assert_eq!(
+            config["strict_diagnostic_policy_compiled_prefix_non_push_opcodes_including_multisig"],
+            config["non_push_opcodes"]
+        );
+    }
+    let row = report["configurations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["n"] == 120 && row["t"] == 8)
+        .unwrap();
+    assert_eq!(row["execution"], "unclassified");
+    let readme = "src/introspection/README.md";
+    check_readme_metrics(vec![
+        Metric {
+            readme,
+            key: "binohash_appendix_b_n120_lock",
+            value: row["policy_compiled_locking_script_bytes"]
+                .as_u64()
+                .unwrap() as usize,
+        },
+        Metric {
+            readme,
+            key: "binohash_appendix_b_n120_static_ops",
+            value: row["non_push_opcodes"].as_u64().unwrap() as usize,
+        },
+    ]);
+}
+
+#[test]
+fn binohash_two_round_resource_metrics_are_current() {
+    use bitcoin_lab::support::provenance;
+    let report: serde_json::Value =
+        serde_json::from_str(include_str!("data/binohash-two-round-resource.json")).unwrap();
+    assert_eq!(
+        report["experiment"],
+        "binohash-corrected-two-round-resource"
+    );
+    assert_eq!(
+        report["compiler"]["commit"],
+        provenance::compiler().unwrap().commit
+    );
+    assert_eq!(report["diagnostic_interpreter_executed"], true);
+    assert_eq!(report["legacy_interpreter_executed"], false);
+    let rows = report["configurations"].as_array().unwrap();
+    for row in rows {
+        let t = row["t"].as_u64().unwrap();
+        assert_eq!(row["locking_script_input_items"], 0);
+        assert_eq!(row["locking_script_hint_items"], 0);
+        assert_eq!(row["legacy_entry_items"], 4 + 2 * (1 + 3 * t));
+        assert_eq!(row["legacy_auxiliary_hint_items"], 4 * t);
+        assert_eq!(row["witness_items"], 0);
+    }
+    let row = rows
+        .iter()
+        .find(|row| row["n"] == 120 && row["t"] == 8)
+        .unwrap();
+    assert_eq!(row["raw_execution"], "consensus-incompatible");
+    assert_eq!(row["execution"], "consensus-incompatible");
+    assert_eq!(row["legacy_entry_items"], 54);
+    assert_eq!(row["legacy_auxiliary_hint_items"], 32);
+    check_readme_metrics(vec![
+        Metric {
+            readme: "src/introspection/README.md",
+            key: "binohash_two_round_resource_n120_lock",
+            value: row["cleared_policy_bytes"].as_u64().unwrap() as usize,
+        },
+        Metric {
+            readme: "src/introspection/README.md",
+            key: "binohash_two_round_resource_n120_static_ops",
+            value: row["cleared_static_non_push"].as_u64().unwrap() as usize,
+        },
+    ]);
+}
+
+#[test]
 fn binohash_subset_core_report_metrics_are_current() {
     let report: serde_json::Value =
         serde_json::from_str(include_str!("data/binohash-subset-v30.3.json")).unwrap();

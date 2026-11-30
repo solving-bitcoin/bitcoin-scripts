@@ -71,6 +71,47 @@ rejects selector flips. The selectors are consumed, so this does not yet
 expose an authenticated Script-readable digest or reproduce security-scale
 two-round grinding. Default policy rejects the valid spend.
 
+A separate [Appendix B.1 resource profile](../primitives/binohash-appendix-b-resources.md)
+measures one policy-compiled single-round locking script at four pool sizes.
+It corrects the printed listing's pre-loop multisig dummy, which shifts the
+first selector onto a hash, by inserting the dummy below the selected
+signatures after the loop. Round `i` also offsets the signature roll by the
+`i` already selected signatures; otherwise authenticated commitments can
+name a different signature subset. The selected public keys are reversed before
+the puzzle key is pushed so their CHECKMULTISIG order matches the selected
+signatures while retaining Appendix B.2's reverse caller pushes. At
+`n=120,t=8` the corrected fragment is 4,017 bytes
+with 131 static non-push opcodes and a conditional 140-opcode Core count if its
+nine-key `OP_CHECKMULTISIG` executes.
+Appendix B.2 requires 25 legacy caller items at `t=8`, including 16
+auxiliary pubkey/preimage hints. The strict diagnostic supplies all 25 and
+measures a 268-item combined peak with distinct matching openings, but replaces
+the disabled tapscript `OP_CHECKMULTISIG` with clean-stack drops. The diagnostic
+is a separate policy-compiled instantiation with equal byte/opcode counts to
+the static placeholder script but different literal hash bytes. Nonzero-selector
+regressions check the pre-multisig signature subset. Its signatures remain
+placeholders. Numeric selectors are checked against the shrinking pool,
+but Script-number encoding remains a separate obligation. After multisig,
+`2(n-t)` unselected pool items remain under the Boolean and require cleanup
+in a `CLEANSTACK` composition. A separate [pinned Core fixture](../../tests/data/binohash-appendix-b-legacy-order-v30.3.json)
+uses real signatures and distinct keys in a funded `n=3,t=2` P2SH spend;
+Core accepts selected A,C and rejects a swapped-key control. Its test-only
+72-byte puzzle-size check does not validate the profiled 55-byte puzzle or
+the larger configurations. Default policy rejects the accepted spend under
+`CONST_SCRIPTCODE`. These are not two-round protocol costs or a verdict for
+the complete construction.
+
+The [corrected two-round resource profile](../primitives/binohash-two-round-resources.md)
+composes the Appendix B.1 layout with syntactic Stage 1 checks. Raw
+concatenation leaves each round's unselected pools on the stack, so round 2
+cannot reach its caller inputs. Clearing the pools produces 8,462
+policy-compiled bytes and 502 static non-push opcodes at `n=120,t=8`; the raw
+variant already has 276 static opcodes. Both exceed the legacy consensus
+limit of 201. The strict stack-only diagnostic substitutes signature checks;
+no signed two-round spend or security conclusion follows. A different
+inter-round algorithm is required before the full protocol can be classified
+as executable.
+
 The [raw sighash-byte census](../primitives/binohash-sighash-flags.md)
 confirms that 256 byte values can be signed under legacy consensus while
 default relay policy accepts only six canonical values. This is an input to

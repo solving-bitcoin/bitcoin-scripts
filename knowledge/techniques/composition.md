@@ -14,6 +14,15 @@ A protocol map should annotate every edge with its stack representation and
 trust status. Setup amortization is valid only if table memory can remain live
 across all intervening operations.
 
+The [corrected Binohash two-round profile](../primitives/binohash-two-round-resources.md)
+shows a separate stack-continuation failure: a successful single-round
+`OP_CHECKMULTISIG` leaves `2(n-t)` unselected embedded pool items above the
+next round's preloaded caller data. A raw sum of two independently measured
+rounds therefore does not yield an executable two-round script. The measured
+cleanup restores the next caller boundary but pushes the `n=120,t=8` whole
+script to 502 static non-push opcodes, over legacy's 201-opcode limit. This is
+specific to that generator and cleanup schedule, not a general lower bound.
+
 Check the initial witness before any cleanup and the combined live depth after
 every instruction: an immediate drop cannot repair a prior overflow. The
 [resource regression suite](../../tests/execution_limits.rs) exercises these

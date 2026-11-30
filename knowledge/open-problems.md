@@ -603,6 +603,48 @@ hit per round for a fixed transaction. Its size and opcode margins remain
 paper-formula estimates, not measured Script or Core validation. Reproduce the
 full script and actual grind distribution before drawing protocol conclusions.
 
+An [Appendix B.1 static profile](../research/binohash-appendix-b-resources/README.md)
+now measures policy-produced single-round locking scripts after correcting the
+printed listing's misplaced multisig dummy and signature-selector offset:
+4,017 bytes for `n=120,t=8` and a conditional 140-opcode Core charge if its
+multisig executes. The correction parks `t` selected signatures on the alt
+stack, inserts the dummy below them, restores them, and adds the selected-prefix
+length `i` to the retained selector in each round. It also reverses the top
+`t` selected public keys before the puzzle key so the terminal key order
+matches the selected signatures while preserving Appendix B.2's caller order.
+The printed pre-loop placement instead
+shifts the first selector onto a 20-byte hash and cannot reach the intended
+terminal check; relocating only the dummy can authenticate a different subset
+than the signatures forwarded to multisig.
+Appendix B.2 requires 25 legacy entry items per `t=8` round, including 16
+auxiliary pubkey/preimage hints. Strict diagnostics now supply all caller items
+with distinct deterministic matching HASH160 openings and measure combined main-plus-alt-stack peaks
+of 39/268/322/330 for `n=10/120/147/151`. They replace the disabled tapscript
+`OP_CHECKMULTISIG` with clean-stack drops, so they do not execute
+legacy signatures or establish a consensus verdict. The static-profile values
+are deterministic placeholder data. The diagnostic and static policy-produced
+scripts have equal byte/opcode counts at each row but different literal hash
+bytes; a separate distinct-opening nonzero-selector regression checks the
+pre-multisig signature subset. A [pinned Core fixture](../tests/data/binohash-appendix-b-legacy-order-v30.3.json)
+uses a test-only 72-byte puzzle-signature size check and real distinct keys:
+Core accepts the selected A,C spend in a block and rejects a swapped-key
+control. Default policy rejects the valid spend under `CONST_SCRIPTCODE`.
+This one `n=3,t=2` instance is `differentially-validated` and
+`consensus-validated`; the profiled 55-byte puzzle and larger rows remain
+`unclassified`. A separate [whole-script two-round profile](../research/binohash-two-round-resources/README.md)
+now shows the corrected Appendix B.1 rounds cannot simply be concatenated:
+the first round's `2(n-t)` unselected pool items cover the second caller's
+data. At `n=120,t=8`, raw concatenation is 8,236 bytes/276 static non-push
+opcodes, already past the 201-opcode legacy consensus limit. Clearing both
+rounds' leftovers produces 8,462 bytes/502 static opcodes; at `n=147/151`
+it also exceeds 10,000 bytes. Those specific generated layouts are
+`locally-reproduced` and `consensus-incompatible`; the strict 54-item,
+32-hint stack diagnostic is tapscript-only with signature checks substituted.
+The remaining resource acceptance criterion is a different, stack-composable
+two-round algorithm that fits 201 legacy opcodes and 10,000 bytes at stated
+parameters, followed by a funded signed spend with exact scriptSig
+serialization, composed stack peak and consensus/policy verdicts.
+
 A separate pinned-Core raw sighash-byte census confirms that all 256 byte
 values admit signed legacy P2SH spends, but only six canonical bytes pass
 default `STRICTENC` policy. A fixed host template yields 256 distinct digests;
