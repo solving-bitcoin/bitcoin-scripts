@@ -23,7 +23,19 @@ fn locking_script(
     signatures: &[Vec<u8>],
     puzzle_pubkey: Vec<u8>,
 ) -> Script {
+    locking_script_with_puzzle_size(n, t, hashes, signatures, puzzle_pubkey, 55)
+}
+
+pub(crate) fn locking_script_with_puzzle_size(
+    n: usize,
+    t: usize,
+    hashes: &[Vec<u8>],
+    signatures: &[Vec<u8>],
+    puzzle_pubkey: Vec<u8>,
+    puzzle_signature_size: usize,
+) -> Script {
     assert!(t > 0 && t <= n && hashes.len() == n && signatures.len() == n);
+    assert!((1..=520).contains(&puzzle_signature_size));
     script! {
         for hash in hashes.iter().rev() { { hash.clone() } }
         for signature in signatures.iter().rev() { { signature.clone() } }
@@ -45,9 +57,12 @@ fn locking_script(
         OP_0
         for _ in 0..t { OP_FROMALTSTACK }
         { 2 * n + 1 } OP_ROLL
-        OP_SIZE { 55 } OP_EQUALVERIFY
+        OP_SIZE { puzzle_signature_size } OP_EQUALVERIFY
         { t + 1 }
         for _ in 0..t { { 2 * n + 2 } OP_ROLL }
+        // The caller pushes selected keys in reverse order. Match the
+        // selected-signature pop order used by CHECKMULTISIG.
+        for depth in 1..t { { depth } OP_ROLL }
         { puzzle_pubkey }
         { t + 1 } OP_CHECKMULTISIG
     }
@@ -243,11 +258,10 @@ mod tests {
         assert_eq!(result.final_stack.len(), 11, "{result}");
         assert_eq!(result.final_stack.get(0), hashes[1]);
         assert_eq!(result.final_stack.get(1), signatures[1]);
-        let selected = [result.final_stack.get(3), result.final_stack.get(4)];
-        assert!(
-            selected.contains(&signatures[0]) && selected.contains(&signatures[2]),
-            "{selected:?}"
-        );
+        assert_eq!(result.final_stack.get(3), signatures[0]);
+        assert_eq!(result.final_stack.get(4), signatures[2]);
+        assert_eq!(result.final_stack.get(7), vec![0x40]);
+        assert_eq!(result.final_stack.get(8), vec![0x42]);
     }
 
     #[test]
@@ -359,8 +373,8 @@ mod tests {
         let diagnostic = script! {
             { t + 1 } OP_EQUALVERIFY
             { puzzle_key } OP_EQUALVERIFY
-            { [0x41u8].to_vec() } OP_EQUALVERIFY
             { [0x42u8].to_vec() } OP_EQUALVERIFY
+            { [0x41u8].to_vec() } OP_EQUALVERIFY
             { t + 1 } OP_EQUALVERIFY
             { puzzle_signature } OP_EQUALVERIFY
             { signatures[1].clone() } OP_EQUALVERIFY
@@ -438,16 +452,16 @@ mod tests {
     #[test]
     fn static_profiles_parse_and_preserve_embedding_counts() {
         for (n, t, bytes, charged) in [
-            (10, 5, 463, 75),
-            (120, 8, 3981, 117),
-            (147, 8, 4834, 117),
-            (151, 8, 4958, 117),
+            (10, 5, 469, 79),
+            (120, 8, 3993, 124),
+            (147, 8, 4846, 124),
+            (151, 8, 4970, 124),
         ] {
             let row = profile(n, t);
             assert_eq!(row["embedded_signature_bytes"], n * 10);
             assert_eq!(row["embedded_hash_bytes"], n * 21);
             assert_eq!(row["policy_compiled_locking_script_bytes"], bytes);
-            assert_eq!(row["non_push_opcodes"], 13 * t + 4);
+            assert_eq!(row["non_push_opcodes"], 14 * t + 3);
             assert_eq!(row["core_opcode_count_if_multisig_reached"], charged);
             assert_eq!(
                 row["strict_diagnostic_policy_compiled_prefix_bytes_including_multisig"],
@@ -455,7 +469,7 @@ mod tests {
             );
             assert_eq!(
                 row["strict_diagnostic_policy_compiled_prefix_non_push_opcodes_including_multisig"],
-                13 * t + 4
+                14 * t + 3
             );
             assert_eq!(row["execution"], "unclassified");
             assert_eq!(row["static_profile_input_items"], 0);
