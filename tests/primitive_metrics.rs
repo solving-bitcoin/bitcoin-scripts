@@ -223,6 +223,52 @@ fn binohash_two_round_core_report_metrics_are_current() {
     ]);
 }
 
+#[test]
+fn binohash_two_round_digest_core_report_metrics_are_current() {
+    let report: serde_json::Value =
+        serde_json::from_str(include_str!("data/binohash-two-round-digest-v30.3.json")).unwrap();
+    assert_eq!(report["run_passed"], true);
+    let fixture = &report["fixture"];
+    let valid = &fixture["transactions"]["valid"];
+    for readme in [
+        "src/introspection/README.md",
+        "research/binohash-two-round-digest/README.md",
+    ] {
+        check_readme_metrics(vec![
+            Metric {
+                readme,
+                key: "binohash_two_round_digest_lock",
+                value: fixture["locking_script_bytes"].as_u64().unwrap() as usize,
+            },
+            Metric {
+                readme,
+                key: "binohash_two_round_digest_redeem",
+                value: fixture["redeem_script_bytes"].as_u64().unwrap() as usize,
+            },
+            Metric {
+                readme,
+                key: "binohash_two_round_digest_weight",
+                value: valid["weight"].as_u64().unwrap() as usize,
+            },
+            Metric {
+                readme,
+                key: "binohash_two_round_digest_easy_sig",
+                value: valid["input_script_sig_bytes"][0].as_u64().unwrap() as usize,
+            },
+            Metric {
+                readme,
+                key: "binohash_two_round_digest_main_sig",
+                value: valid["input_script_sig_bytes"][1].as_u64().unwrap() as usize,
+            },
+            Metric {
+                readme,
+                key: "binohash_two_round_digest_static_ops",
+                value: fixture["redeem_static_non_push_opcodes"].as_u64().unwrap() as usize,
+            },
+        ]);
+    }
+}
+
 fn ripemd160_midstate_42x64() -> [u32; 5] {
     let mut engine = bitcoin_ripemd160::HashEngine::default();
     engine.input(&[0x42; 64]);

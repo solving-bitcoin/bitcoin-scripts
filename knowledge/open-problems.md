@@ -588,6 +588,17 @@ failures, but uses tiny pools and cheap size checks. The selected indices are
 consumed, so no authenticated Script-readable Binohash emerges. The full
 two-round grind, pinning security, and complete protocol costs remain open.
 
+A separate [reduced selector-export fixture](../research/binohash-two-round-digest/README.md)
+copies the *same raw selectors* before those two signature checks and consumes
+their canonical ordered value in a committed downstream Script predicate.
+Pinned Core accepts one funded `[0,1]` instance and rejects wrong claims and
+noncanonical selector aliases after the signatures. This closes only the
+small-scale stack-routing/consumer gap: the output is public and is not
+HORS/Lamport-authenticated, security-scale ground, or pinned to all transaction
+fields. **Remaining acceptance criterion:** connect a security-scale two-round
+grind and complete transaction pinning to an authenticated canonical consumer,
+and validate its mutation and serialization boundaries under pinned Core.
+
 A [fixed-digest nonce-size probe](../research/binohash-der-size-grind/README.md)
 now finds one 70-byte ECDSA signature after 188 deterministic trials and
 validates its P2SH size check under Core consensus and default policy. A

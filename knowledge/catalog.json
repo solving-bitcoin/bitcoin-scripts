@@ -8078,6 +8078,69 @@
       "open_problems": ["OP-011"]
     },
     {
+      "id": "introspection/binohash-two-round-digest",
+      "name": "Binohash reduced two-round Script-readable selector pair",
+      "class": "introspection/transaction",
+      "summary": "Preserves two canonical selector items through independent legacy FindAndDelete rounds and consumes their ordered value in a funded Core-validated P2SH spend.",
+      "status": "experimental",
+      "evidence": "differentially-validated",
+      "execution": "consensus-validated",
+      "as_of": "2026-11-30",
+      "knowledge_page": "knowledge/primitives/binohash-two-round-digest.md",
+      "implementation": "examples/binohash_two_round_digest.rs",
+      "documentation": "research/binohash-two-round-digest/README.md",
+      "tests": [
+        "examples/binohash_two_round_digest.rs",
+        "tools/binohash_two_round_digest_regtest.py",
+        "tools/test_binohash_two_round_digest_regtest.py",
+        "tests/data/binohash-two-round-digest-v30.3.json"
+      ],
+      "references": ["binohash-paper", "bitcoin-core-interpreter", "rust-bitcoin-0.32.102"],
+      "techniques": [],
+      "security": "Two tiny one-of-two public test pools, cheap 71-byte puzzle checks, and one committed public pair establish an execution boundary, not collision resistance, security-scale pinning, grinding work, or one-time authentication. Canonicality is enforced by raw selector equality after both signatures; duplicate choices across independent rounds are not intrinsically forbidden.",
+      "stack_contract": "The P2SH scriptSig supplies seven coexisting legacy data items: one claimed pair value, two multisig dummy items, two puzzle signature operands, and two raw selector items. OP_2DUP and altstack retain exact copies of the selectors; both signature rounds consume the originals, and the terminal predicate validates canonical empty/01 encodings, folds 2*s1+s2, checks HASH160(02), compares the claim, and leaves one truthy stack item with empty altstack. Zero auxiliary hints and zero SegWit witness items.",
+      "configurations": [
+        {
+          "id": "two-1-of-2-rounds-export-core-v30.3",
+          "label": "Two signed one-of-two rounds with a committed ordered selector pair",
+          "parameters": {
+            "bitcoin_core_commit": "49faec4f87f5cd19c88db01a82e5c68b087c8227",
+            "selected_indices": [0, 1],
+            "exported_pair_numeric": 2,
+            "target_puzzle_signature_bytes": 71,
+            "redeem_script_bytes": 503,
+            "redeem_static_non_push_opcodes": 43,
+            "core_opcode_charge_if_both_multisig_execute": 47,
+            "complete_transaction_bytes": 794,
+            "complete_transaction_weight_wu": 3176,
+            "script_sig_bytes": [2, 655],
+            "legacy_entry_data_items": 7,
+            "hint_items": 0,
+            "witness_items": 0,
+            "policy_result": "rejected: Signature is found in scriptCode"
+          },
+          "includes": "complete-transaction: two funded inputs, one output, complete scriptSigs, two selected legacy FindAndDelete rounds, canonical raw selector export, a committed pair predicate, eight failure controls, and Core consensus/policy verdicts; script_bytes is the 23-byte P2SH locking scriptPubKey; excludes funding transaction, pinning, security-scale grind, one-time authentication, and full Binohash collision security",
+          "script_bytes": 23,
+          "witness_bytes": 0,
+          "witness_bytes_max": 0,
+          "max_stack_items": null,
+          "executed_opcodes": null,
+          "validation_weight": null,
+          "setup_script_bytes": null,
+          "per_use_script_bytes": null,
+          "metric_keys": ["binohash_two_round_digest_lock"],
+          "evidence": "differentially-validated",
+          "execution": "consensus-validated"
+        }
+      ],
+      "limitations": [
+        "Default relay policy rejects embedded signatures under CONST_SCRIPTCODE",
+        "The retained pair is a public toy value; no authenticated HORS/Lamport message or full protocol is reproduced",
+        "The exact combined stack peak and executed-opcode count are not instrumented"
+      ],
+      "open_problems": ["OP-011"]
+    },
+    {
       "id": "introspection/binohash-legacy-core",
       "name": "Binohash legacy core",
       "class": "introspection/transaction",
