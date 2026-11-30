@@ -83,6 +83,39 @@ For each pair, Core accepts the nonminimal and canonical encodings in
 alternate blocks spending the same prevout at the same height. Their txids
 differ, though both are rejected by default relay policy.
 
+The separate [Appendix B.1 resource profile](../../research/binohash-appendix-b-resources/README.md)
+compiles a stack-corrected single-round locking script with deterministic
+placeholder data. It relocates the printed listing's misplaced multisig dummy
+below the selected signatures using `2t` alt-stack opcodes, offsets round
+`i`'s final signature roll by the `i` previously selected signatures, and
+reverses the selected key block before adding the puzzle key.
+At `n=120,t=8`, it measures
+<!-- metric:binohash_appendix_b_n120_lock -->4017<!-- /metric:binohash_appendix_b_n120_lock -->
+policy-produced bytes and
+<!-- metric:binohash_appendix_b_n120_static_ops -->131<!-- /metric:binohash_appendix_b_n120_static_ops -->
+static non-push opcodes. The conditional Core charge is 140 if
+`OP_CHECKMULTISIG` executes. It builds no unlocking
+script or transaction and remains `unclassified` for execution.
+Appendix B.2 requires 25 coexisting legacy script-entry data items at
+`t=8`, including 16 auxiliary pubkey/preimage hints. The strict diagnostic
+supplies all 25 items with distinct matching openings and measures a 268-item combined
+main-plus-alt-stack peak after replacing only the disabled tapscript
+`OP_CHECKMULTISIG` with clean-stack drops. It is a separate policy-compiled
+instantiation: byte/opcode counts equal the static placeholder script, while
+literal hash bytes differ. Distinct-opening/nonzero-selector regressions check
+the exact pre-multisig signature subset. These static rows remain
+`unclassified`. A separate [pinned Core fixture](../../tests/data/binohash-appendix-b-legacy-order-v30.3.json)
+accepts one funded `n=3,t=2` legacy P2SH spend with distinct selected keys
+and rejects a swapped-key control. Its real puzzle signature needs a test-only
+72-byte size check; it does not validate the static profile's 55-byte puzzle.
+Default policy rejects the valid spend under `CONST_SCRIPTCODE`.
+
+The focused tests cover opcode-boundary deletion, subset-dependent digests,
+the legacy `SIGHASH_SINGLE` bug constant, invalid selections, and invalid input
+indices. The host helper alone remains `unclassified`; the separate funded
+configuration is `differentially-validated` against Core v30.3 and
+`consensus-validated`, but fails default relay policy.
+
 The [six-mode mutation matrix](../../research/binohash-sighash-matrix/README.md)
 checks which transaction-field changes affect the selected digest in a fixed
 host-side template. It also isolates the non-committing out-of-range
