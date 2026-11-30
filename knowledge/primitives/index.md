@@ -179,6 +179,7 @@ the source. Read a page together with its comparison page and evidence record.
 - [Binohash reduced two-round subset composition](binohash-two-round-subsets.md)
 - [Binohash-style indices with exact HORS authentication](binohash-hors-subset-local.md)
 - [Binohash Appendix B single-round static resources](binohash-appendix-b-resources.md)
+- [Binohash real nine-byte Appendix B pool](binohash-appendix-b-compact-pool.md)
 - [Binohash raw sighash-byte census](binohash-sighash-flags.md)
 - [Binohash signed six-mode field matrix](binohash-signed-sighash-matrix.md)
 - [Binohash nine-byte SIGHASH_SINGLE anchor](binohash-single-anchor.md)
