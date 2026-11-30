@@ -131,7 +131,11 @@ def report_passed(report):
                 any(c not in "0123456789abcdef" for c in commit) or
                 compiler["source"].rpartition("#")[2] != commit or
                 fixture["funding_txid"] != report["funding_transaction"]["txid"] or
+                report["funding_search_attempt"] != 29 or
+                fixture["selected_pool_variant"] != 0 or
+                fixture["pool_variant_attempts"] != 1 or
                 fixture["selected_indices"] != [0, 1] or
+                fixture["round_candidate_counts"] != [1, 2] or
                 fixture["exported_selector_items_hex"] != ["01", ""] or
                 fixture["exported_pair_numeric"] != 2 or
                 fixture["pair_commitment_hex"] != "a6bb94c8792c395785787280dc188d114e1f339b" or
