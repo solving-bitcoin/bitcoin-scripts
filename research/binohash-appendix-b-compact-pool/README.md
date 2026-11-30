@@ -36,13 +36,13 @@ data, not SegWit witness items. The selected and alternate subset
 opcode-boundary `FindAndDelete` of the selected pool signatures. The puzzle
 key signs each subset's digest with deterministic nonce data
 `SHA256("compact Appendix B puzzle nonce" || counter_le_u32)`, checking
-counters from zero. The first candidate for the first-eight subset and the
-second candidate for the alternate subset are each 71 bytes including the
+counters from zero. The second candidate for the first-eight subset and the
+first candidate for the alternate subset are each 71 bytes including the
 sighash byte, so the fixture uses a **test-only 71-byte size check**. These
 one- and two-trial observations are not work-factor estimates.
 
 The final script is compiled with `ScriptCompilation::compile_with_policy()`.
-At 3,993 bytes it uses `CompileOptions::ALL`, below the 32 KiB cutoff. The
+At 4,017 bytes it uses `CompileOptions::ALL`, below the 32 KiB cutoff. The
 checked report carries the build-embedded compiler commit
 [`124b561ed75ac3ec4c6ad99207d8dcdd3bc67180`](https://github.com/BitVM/rust-bitcoin-script/tree/124b561ed75ac3ec4c6ad99207d8dcdd3bc67180).
 The [paper PDF](https://robinlinus.com/binohash.pdf) had SHA-256
@@ -73,18 +73,22 @@ Default `testmempoolaccept` rejects the valid spend as
 
 | Boundary | Observed result |
 | --- | ---: |
-| Final bare locking script | <!-- metric:binohash_compact_pool_lock -->3993<!-- /metric:binohash_compact_pool_lock --> bytes |
-| Static non-push opcodes | <!-- metric:binohash_compact_pool_static_ops -->115<!-- /metric:binohash_compact_pool_static_ops --> |
-| Conditional Core charge including nine pubkeys | 124 |
+| Final bare locking script | <!-- metric:binohash_compact_pool_lock -->4017<!-- /metric:binohash_compact_pool_lock --> bytes |
+| Static non-push opcodes | <!-- metric:binohash_compact_pool_static_ops -->131<!-- /metric:binohash_compact_pool_static_ops --> |
+| Conditional Core charge including nine pubkeys | 140 |
 | Selected input scriptSig | <!-- metric:binohash_compact_pool_scriptsig -->584<!-- /metric:binohash_compact_pool_scriptsig --> bytes |
 | Complete two-input, one-output spend | 723 bytes, <!-- metric:binohash_compact_pool_weight -->2892<!-- /metric:binohash_compact_pool_weight --> WU |
 | Witness items / serialized witness bytes | 0 / 0 |
 | Caller entry items / auxiliary hint items | 25 / 16 |
 
+After `OP_CHECKMULTISIG`, the script leaves 224 unselected pool items below
+the Boolean (`2(n-t)+1 = 225` stack items for `n=120,t=8`). A composition
+that enforces `CLEANSTACK` must remove those items while preserving the Boolean.
+
 The funding transaction is separate and excluded from the 723-byte spend
 figure. The exact combined main-plus-alt-stack peak and executed opcode count
 were not instrumented in Core. The earlier strict tapscript diagnostic for a
-separately instantiated 120-of-8 prefix measured 267 combined items after
+separately instantiated 120-of-8 prefix measured 268 combined items after
 replacing `OP_CHECKMULTISIG` with clean-stack drops; that is a distinct
 execution boundary and does not supply this Core instance's peak.
 

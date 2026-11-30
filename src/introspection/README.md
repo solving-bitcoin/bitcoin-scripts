@@ -116,12 +116,12 @@ nine-byte ECDSA signatures and recovered keys under pinned Core. Two
 separately signed selections pass consensus in alternative blocks, while
 swapped-key, wrong-opening, and unchanged-puzzle alternate-subset controls
 fail. Its 71-byte puzzle-size check is test-only; the 55-byte puzzle remains
-unvalidated. The 3,993-byte bare locking script exceeds the P2SH redeemScript
+unvalidated. The 4,017-byte bare locking script exceeds the P2SH redeemScript
 push limit, and default policy rejects the bare input. The checked final
 locking script is
-<!-- metric:binohash_compact_pool_lock -->3993<!-- /metric:binohash_compact_pool_lock -->
+<!-- metric:binohash_compact_pool_lock -->4017<!-- /metric:binohash_compact_pool_lock -->
 bytes with
-<!-- metric:binohash_compact_pool_static_ops -->115<!-- /metric:binohash_compact_pool_static_ops -->
+<!-- metric:binohash_compact_pool_static_ops -->131<!-- /metric:binohash_compact_pool_static_ops -->
 static non-push opcodes. The complete 723-byte spend weighs 2,892 WU and
 includes a 584-byte selected scriptSig; its Core stack peak was not measured.
 

@@ -636,7 +636,7 @@ executes one `n=120,t=8` round with 120 distinct nine-byte ECDSA signatures
 and recovered keys in a funded bare-legacy Core spend. Two separately signed
 subsets pass block consensus in alternative blocks with the 71-byte test
 puzzle, while swapped-key, wrong-opening, and unchanged-puzzle alternate-subset controls
-fail; default policy rejects the bare input. The 3,993-byte locking script
+fail; default policy rejects the bare input. The 4,017-byte locking script
 cannot be pushed as a P2SH redeemScript. This does not validate the paper's
 55-byte puzzle, four pinning checks, or two-round security profile. The acceptance criterion for
 the remaining resource gap is a complete two-round signed spend with exact

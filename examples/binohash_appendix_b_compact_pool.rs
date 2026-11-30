@@ -322,9 +322,9 @@ mod tests {
     #[test]
     fn selected_puzzle_digest_and_transaction_shape_are_distinct() {
         let fixture = generate(Txid::all_zeros(), ScriptBuf::from_bytes(vec![0x51]));
-        assert_eq!(fixture["locking_script_bytes"], 3993);
-        assert_eq!(fixture["static_non_push_opcodes"], 115);
-        assert_eq!(fixture["conditional_core_opcode_charge"], 124);
+        assert_eq!(fixture["locking_script_bytes"], 4017);
+        assert_eq!(fixture["static_non_push_opcodes"], 131);
+        assert_eq!(fixture["conditional_core_opcode_charge"], 140);
         assert_eq!(fixture["required_legacy_entry_items"], 25);
         assert_eq!(fixture["required_auxiliary_hint_items"], 16);
         assert_ne!(

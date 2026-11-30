@@ -14,19 +14,22 @@ out-of-range `SIGHASH_SINGLE` constant digest. The puzzle uses
 `SIGHASH_ALL`; deleting the eight selected embedded signature pushes changes
 its host-computed digest relative to an alternate subset. The fixture signs
 each subset's digest and checks a **71-byte** DER-plus-sighash item. The first
-subset used one deterministic nonce-data candidate and the alternate used two.
+subset used two deterministic nonce-data candidates and the alternate used one.
 This
 is a low-work test-only size, not the paper's 55-byte puzzle or a grinding
 distribution.
 
-The final policy-produced bare locking script is 3,993 bytes with 115 static
-non-push opcodes and a conditional Core charge of 124 if nine keys reach
+The final policy-produced bare locking script is 4,017 bytes with 131 static
+non-push opcodes and a conditional Core charge of 140 if nine keys reach
 `OP_CHECKMULTISIG`. The two-input, one-output legacy spend is 723 bytes and
 2,892 WU, including a 584-byte selected scriptSig. It has zero witness items
 and zero witness bytes. Its 25 script-entry items include one puzzle signature,
 eight indices, and 16 auxiliary pubkey/preimage hints, all coexisting at
 entry. The Core stack peak and executed-opcode count were not instrumented.
-The bare output is required because a 3,993-byte script cannot be a P2SH
+After `OP_CHECKMULTISIG`, 224 unselected pool items remain below the Boolean:
+`2(n-t)+1 = 225` stack items for `n=120,t=8`. A `CLEANSTACK` composition
+must remove those residual items while preserving the Boolean.
+The bare output is required because a 4,017-byte script cannot be a P2SH
 redeemScript under the 520-byte push limit.
 
 The [implementation README](../../research/binohash-appendix-b-compact-pool/README.md)

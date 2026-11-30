@@ -22,8 +22,8 @@ class BinohashCompactPoolTests(unittest.TestCase):
         self.assertEqual(self.report["validated_instance"]["deployment_class"],
                          "consensus-validated")
         self.assertEqual(self.report["fixture"]["puzzle_signature_bytes"], 71)
-        self.assertEqual(self.report["fixture"]["puzzle_nonce_trials"], 1)
-        self.assertEqual(self.report["fixture"]["alternate_puzzle_nonce_trials"], 2)
+        self.assertEqual(self.report["fixture"]["puzzle_nonce_trials"], 2)
+        self.assertEqual(self.report["fixture"]["alternate_puzzle_nonce_trials"], 1)
         self.assertEqual(self.report["fixture"]["valid"]["weight"], 2892)
         self.assertEqual(self.report["fixture"]["valid"]["script_sig_bytes"], [2, 584])
 
@@ -57,7 +57,7 @@ class BinohashCompactPoolTests(unittest.TestCase):
             (("valid_consensus", "accepted"), False),
             (("alternate_valid_consensus", "accepted"), False),
             (("alternate_valid_invalidated_before_canonical",), False),
-            (("fixture", "alternate_puzzle_nonce_trials"), 1),
+            (("fixture", "alternate_puzzle_nonce_trials"), 2),
             (("wrong_key_order_consensus", "accepted"), True),
             (("wrong_opening_consensus", "accepted"), True),
             (("wrong_subset_consensus", "accepted"), True),

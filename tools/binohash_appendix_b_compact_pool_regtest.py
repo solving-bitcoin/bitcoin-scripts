@@ -43,9 +43,9 @@ def run(node, report):
         raise RuntimeError("Core and mining-address generator disagree")
     template = generate(ZERO_TXID, destination)
     if (template["n"] != 120 or template["t"] != 8 or
-            template["locking_script_bytes"] != 3993 or
-            template["static_non_push_opcodes"] != 115 or
-            template["conditional_core_opcode_charge"] != 124 or
+            template["locking_script_bytes"] != 4017 or
+            template["static_non_push_opcodes"] != 131 or
+            template["conditional_core_opcode_charge"] != 140 or
             template["puzzle_signature_bytes"] != 71 or
             template["required_legacy_entry_items"] != 25 or
             template["required_auxiliary_hint_items"] != 16 or
@@ -129,14 +129,14 @@ def report_passed(report):
             report["validated_instance"]["deployment_class"] == "consensus-validated" and
             report["validated_instance"]["policy_result"] == "rejected: bare legacy input" and
             fixture["n"] == 120 and fixture["t"] == 8 and
-            fixture["locking_script_bytes"] == 3993 and
-            len(bytes.fromhex(fixture["locking_script_hex"])) == 3993 and
-            fixture["conditional_core_opcode_charge"] == 124 and
+            fixture["locking_script_bytes"] == 4017 and
+            len(bytes.fromhex(fixture["locking_script_hex"])) == 4017 and
+            fixture["conditional_core_opcode_charge"] == 140 and
             fixture["required_legacy_entry_items"] == 25 and
             fixture["required_auxiliary_hint_items"] == 16 and
             fixture["puzzle_signature_bytes"] == 71 and
-            fixture["puzzle_nonce_trials"] == 1 and
-            fixture["alternate_puzzle_nonce_trials"] == 2 and
+            fixture["puzzle_nonce_trials"] == 2 and
+            fixture["alternate_puzzle_nonce_trials"] == 1 and
             len(set(fixture["pool_signatures_hex"])) == 120 and
             len(set(fixture["pool_pubkeys_hex"])) == 120 and
             all(sig == f"30060201010201{i+1:02x}03"
