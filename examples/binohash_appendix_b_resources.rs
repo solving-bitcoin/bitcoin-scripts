@@ -41,7 +41,9 @@ pub(crate) fn locking_script_with_puzzle_size(
         for signature in signatures.iter().rev() { { signature.clone() } }
         for i in 0..t {
             { 2 * n - i } OP_ROLL
-            { n - i } OP_MIN
+            // The witness index must name the shrinking pool. Clamping it
+            // would let an out-of-range value route into caller data.
+            OP_DUP OP_0 { n - i } OP_WITHIN OP_VERIFY
             OP_DUP
             { n + 1 } OP_ADD OP_ROLL
             { 2 * n + t - 2 * i } OP_ROLL
@@ -400,7 +402,7 @@ mod tests {
         bytes.extend(diagnostic.to_bytes());
         let result = execute_raw_script_with_inputs_strict(bytes, witness);
         assert!(result.success, "{result}");
-        assert_eq!(result.stats.max_nb_stack_items, 15);
+        assert_eq!(result.stats.max_nb_stack_items, 16);
     }
 
     #[test]
@@ -443,7 +445,7 @@ mod tests {
         assert_eq!(good.len(), 1 + 3 * t);
         let valid = execute_raw_script_with_inputs_strict(script.clone(), good.clone());
         assert!(valid.success, "{valid}");
-        assert_eq!(valid.stats.max_nb_stack_items, 38);
+        assert_eq!(valid.stats.max_nb_stack_items, 39);
 
         let mut bad_opening = good.clone();
         bad_opening[1 + t][0] ^= 1;
@@ -462,18 +464,38 @@ mod tests {
     }
 
     #[test]
+    fn shrinking_pool_rejects_negative_and_out_of_range_selectors() {
+        let (n, t) = (3, 2);
+        let signatures = (0..n).map(|i| vec![0x30, i as u8]).collect::<Vec<_>>();
+        let script = diagnostic_script(n, t, &signatures, vec![0x60; 33]);
+        let good = diagnostic_witness(n, t);
+        assert!(execute_raw_script_with_inputs_strict(script.clone(), good.clone()).success);
+        for (position, value) in [
+            (1 + 3 * t - 1, vec![n as u8]),
+            (1 + 3 * t - 1, vec![0x81]),
+            (1 + 3 * t - 2, vec![(n - 1) as u8]),
+            (1 + 3 * t - 2, vec![0x81]),
+        ] {
+            let mut caller = good.clone();
+            caller[position] = value;
+            let result = execute_raw_script_with_inputs_strict(script.clone(), caller);
+            assert!(!result.success, "invalid selector accepted: {result}");
+        }
+    }
+
+    #[test]
     fn static_profiles_parse_and_preserve_embedding_counts() {
         for (n, t, bytes, charged) in [
-            (10, 5, 469, 79),
-            (120, 8, 3993, 124),
-            (147, 8, 4846, 124),
-            (151, 8, 4970, 124),
+            (10, 5, 484, 89),
+            (120, 8, 4017, 140),
+            (147, 8, 4870, 140),
+            (151, 8, 4994, 140),
         ] {
             let row = profile(n, t);
             assert_eq!(row["embedded_signature_bytes"], n * 10);
             assert_eq!(row["embedded_hash_bytes"], n * 21);
             assert_eq!(row["policy_compiled_locking_script_bytes"], bytes);
-            assert_eq!(row["non_push_opcodes"], 14 * t + 3);
+            assert_eq!(row["non_push_opcodes"], 16 * t + 3);
             assert_eq!(row["core_opcode_count_if_multisig_reached"], charged);
             assert_eq!(
                 row["strict_diagnostic_policy_compiled_prefix_bytes_including_multisig"],
@@ -481,7 +503,7 @@ mod tests {
             );
             assert_eq!(
                 row["strict_diagnostic_policy_compiled_prefix_non_push_opcodes_including_multisig"],
-                14 * t + 3
+                16 * t + 3
             );
             assert_eq!(row["execution"], "unclassified");
             assert_eq!(row["static_profile_input_items"], 0);

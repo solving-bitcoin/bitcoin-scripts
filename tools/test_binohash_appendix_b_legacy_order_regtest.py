@@ -38,6 +38,8 @@ class BinohashAppendixBLegacyOrderTests(unittest.TestCase):
     def test_mutated_report_cannot_pass(self):
         mutations = [
             (("bitcoin_core", "commit"), "unknown"),
+            (("fixture", "compiler", "commit"), "unknown"),
+            (("fixture", "compiler", "policy"), "Script::compile"),
             (("validated_instance", "deployment_class"), "policy-validated"),
             (("production_55_byte_profile", "deployment_class"), "consensus-validated"),
             (("fixture", "pool_pubkeys_hex", 1),

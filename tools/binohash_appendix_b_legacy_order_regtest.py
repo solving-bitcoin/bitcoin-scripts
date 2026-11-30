@@ -12,6 +12,7 @@ from core_regtest import RELEASE, ROOT, START_TIME, Node, core_binary, consensus
 from tapscript_csv_regtest import generate as csv_generate
 
 GENERATOR = "binohash_appendix_b_legacy_order"
+COMPILER_COMMIT = "124b561ed75ac3ec4c6ad99207d8dcdd3bc67180"
 ZERO_TXID = "00" * 32
 INPUT_VALUE = 1_000_000
 FUNDING_FEE = 10_000
@@ -37,6 +38,17 @@ def run(node, report):
     if destination != mining["destination_script_pubkey_hex"]:
         raise RuntimeError("Core and mining-address generator disagree")
     base = generate(ZERO_TXID, destination)
+    metadata = json.loads(subprocess.check_output(
+        ["cargo", "metadata", "--locked", "--format-version", "1"], cwd=ROOT))
+    packages = [package for package in metadata["packages"]
+                if package["name"] == "bitcoin-script"]
+    if (len(packages) != 1 or
+            any(base["compiler"].get(key) != packages[0][key]
+                for key in ("name", "version", "source")) or
+            base["compiler"].get("commit") != COMPILER_COMMIT or
+            base["compiler"].get("policy") !=
+            "ScriptCompilation::compile_with_policy"):
+        raise RuntimeError("Compiled script compiler differs from resolved Cargo graph")
     if (base["experiment"] != "binohash-appendix-b-legacy-distinct-key-order" or
             base["input_value_sat"] != INPUT_VALUE or
             base["selected_indices"] != [0, 2] or
@@ -58,7 +70,7 @@ def run(node, report):
          (5_000_000_000 - 2 * INPUT_VALUE - FUNDING_FEE,
           bytes.fromhex(destination))])
     funded = generate(funding["txid"], destination)
-    for field in ("redeem_script_hex", "easy_script_pubkey_hex",
+    for field in ("compiler", "redeem_script_hex", "easy_script_pubkey_hex",
                   "binohash_script_pubkey_hex", "pool_signatures_hex"):
         if funded[field] != base[field]:
             raise RuntimeError(f"Funding changed fixed fixture field {field}")
@@ -87,7 +99,7 @@ def run(node, report):
         raise RuntimeError("Distinct-key selected spend did not pass Core consensus")
     report.update({
         "fixture": {key: base[key] for key in (
-            "redeem_script_bytes", "redeem_script_hex", "puzzle_signature_bytes",
+            "compiler", "redeem_script_bytes", "redeem_script_hex", "puzzle_signature_bytes",
             "pool_pubkeys_hex", "pool_signatures_hex", "selected_indices",
             "selector_items_bottom_to_top")},
         "funding_transaction": funding,
@@ -118,6 +130,11 @@ def report_passed(report):
     good_tx = valid.get("transaction", {})
     bad_tx = wrong.get("transaction", {})
     if (fixture.get("puzzle_signature_bytes") != 72 or
+            fixture.get("compiler", {}).get("commit") != COMPILER_COMMIT or
+            fixture.get("compiler", {}).get("policy") !=
+            "ScriptCompilation::compile_with_policy" or
+            fixture.get("compiler", {}).get("source", "").rpartition("#")[2] !=
+            COMPILER_COMMIT or
             fixture.get("redeem_script_bytes", 521) > 520 or
             fixture.get("selected_indices") != [0, 2] or
             fixture.get("selector_items_bottom_to_top") != [1, 0] or

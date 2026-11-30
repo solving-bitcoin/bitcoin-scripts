@@ -1903,7 +1903,7 @@ selected A,C passes consensus, while swapped keys fail. Its 72-byte puzzle
 check does not establish the profiled 55-byte puzzle or full protocol.
 Strict diagnostics execute every profiled corrected prefix with distinct
 matching HASH160 openings, all `1+3t` caller items and all `2t` auxiliary
-hints, and measure combined peaks of 38/267/321/329 at `n=10/120/147/151`
+hints, and measure combined peaks of 39/268/322/330 at `n=10/120/147/151`
 after replacing only `OP_CHECKMULTISIG` with clean-stack drops. These
 diagnostics are separately instantiated from the static placeholder script:
 their policy-produced byte/opcode counts match, but literal hash bytes differ.

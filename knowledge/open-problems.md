@@ -606,7 +606,7 @@ full script and actual grind distribution before drawing protocol conclusions.
 An [Appendix B.1 static profile](../research/binohash-appendix-b-resources/README.md)
 now measures policy-produced single-round locking scripts after correcting the
 printed listing's misplaced multisig dummy and signature-selector offset:
-3,993 bytes for `n=120,t=8` and a conditional 124-opcode Core charge if its
+4,017 bytes for `n=120,t=8` and a conditional 140-opcode Core charge if its
 multisig executes. The correction parks `t` selected signatures on the alt
 stack, inserts the dummy below them, restores them, and adds the selected-prefix
 length `i` to the retained selector in each round. It also reverses the top
@@ -619,7 +619,7 @@ than the signatures forwarded to multisig.
 Appendix B.2 requires 25 legacy entry items per `t=8` round, including 16
 auxiliary pubkey/preimage hints. Strict diagnostics now supply all caller items
 with distinct deterministic matching HASH160 openings and measure combined main-plus-alt-stack peaks
-of 38/267/321/329 for `n=10/120/147/151`. They replace the disabled tapscript
+of 39/268/322/330 for `n=10/120/147/151`. They replace the disabled tapscript
 `OP_CHECKMULTISIG` with clean-stack drops, so they do not execute
 legacy signatures or establish a consensus verdict. The static-profile values
 are deterministic placeholder data. The diagnostic and static policy-produced

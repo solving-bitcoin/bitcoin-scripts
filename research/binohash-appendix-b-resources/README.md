@@ -75,10 +75,12 @@ digest, and changes only the two selected key pushes for the wrong-order
 control. [Bitcoin Core v30.3](https://github.com/bitcoin/bitcoin/tree/49faec4f87f5cd19c88db01a82e5c68b087c8227)
 accepts the valid transaction in a block and rejects the swapped-key control.
 The checked [Core report](../../tests/data/binohash-appendix-b-legacy-order-v30.3.json)
-records a 362-byte redeemScript, 528-byte Binohash scriptSig, and 2,668-WU
+records a 368-byte redeemScript, 534-byte Binohash scriptSig, and 2,692-WU
 complete transaction. This one instance is `differentially-validated` and
 `consensus-validated`. Default relay policy rejects the valid spend under
 `CONST_SCRIPTCODE` because a signature appears in `scriptCode`.
+The fixture records build-embedded compiler provenance, and the Core harness
+checks it against the locked Cargo graph and pinned compiler commit.
 
 The real DER-plus-sighash puzzle signature is 72 bytes, so the fixture sets
 its size check to 72. It tests selected signature/key order, not the profiled
@@ -113,10 +115,10 @@ bytes remain unmeasured.
 
 | `n,t` | Diagnostic entry items | Puzzle signature | Index data | Pubkey hints | Preimage hints | Total auxiliary hints | Strict combined peak |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `10,5` | 16 | 1 | 5 | 5 | 5 | 10 | 38 |
-| `120,8` | 25 | 1 | 8 | 8 | 8 | 16 | 267 |
-| `147,8` | 25 | 1 | 8 | 8 | 8 | 16 | 321 |
-| `151,8` | 25 | 1 | 8 | 8 | 8 | 16 | 329 |
+| `10,5` | 16 | 1 | 5 | 5 | 5 | 10 | 39 |
+| `120,8` | 25 | 1 | 8 | 8 | 8 | 16 | 268 |
+| `147,8` | 25 | 1 | 8 | 8 | 8 | 16 | 322 |
+| `151,8` | 25 | 1 | 8 | 8 | 8 | 16 | 330 |
 
 The peaks include the embedded signature/hash pools, every caller item, and
 script temporaries on both stacks. Each isolated corrected round remains below
@@ -125,30 +127,34 @@ their own combined execution; the isolated peaks are not compositional bounds.
 
 | `n,t` | Final policy bytes | Paper one-round estimate | Byte delta | Static non-push opcodes | Core charge if multisig executes | P2SH redeem limit |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| `10,5` | 469 | not defined for `t=5` | — | 73 | 79 | fits 520 bytes |
-| `120,8` | 3,993 | 3,964 | +29 | 115 | 124 | exceeds 520 bytes |
-| `147,8` | 4,846 | 4,801 | +45 | 115 | 124 | exceeds 520 bytes |
-| `151,8` | 4,970 | 4,925 | +45 | 115 | 124 | exceeds 520 bytes |
+| `10,5` | 484 | not defined for `t=5` | — | 83 | 89 | fits 520 bytes |
+| `120,8` | 4,017 | 3,964 | +53 | 131 | 140 | exceeds 520 bytes |
+| `147,8` | 4,870 | 4,801 | +69 | 131 | 140 | exceeds 520 bytes |
+| `151,8` | 4,994 | 4,925 | +69 | 131 | 140 | exceeds 520 bytes |
 
 For `t=8`, each round contains `31n` bytes of nine-byte signature and
-20-byte hash payloads including one-byte push prefixes. The residual 273
-bytes at `n=120` and 289 bytes at `n=147/151` include the puzzle public key,
+20-byte hash payloads including one-byte push prefixes. The residual 297
+bytes at `n=120` and 313 bytes at `n=147/151` include the puzzle public key,
 selection code, constants, the stack correction, and whole-script optimizer
 effects. Larger pool indices cross Script number encoding boundaries. The paper's expression is
 an approximation; the measured delta grows across those boundaries.
 The `n=10,t=5` row is an illustrative fragment, so the paper's `t=8` byte
-formula is not applied to it. The 124-opcode Core charge for `t=8` includes
-nine pubkey charges added at `OP_CHECKMULTISIG`; counting only 115 serialized
+formula is not applied to it. The 140-opcode Core charge for `t=8` includes
+nine pubkey charges added at `OP_CHECKMULTISIG`; counting only 131 serialized
 non-push opcodes would understate the legacy limit.
 
 The generated locking script is a corrected fragment of the proposed protocol,
 not a byte-for-byte reproduction of the printed Appendix B listing. It has
 a terminal `OP_CHECKMULTISIG` boolean only if valid signatures, openings,
 indices, and public keys are supplied in the required stack order. This
-profile cannot establish clean-stack behavior, ECDSA validity, index
-canonicality, relay policy, or consensus validity. In particular, Appendix
-B.1's `OP_MIN` bounds an index but does not bind its raw value, as documented
-in [NR-110](../../knowledge/negative-results/index.md#nr-110-clamped-hors-openings-do-not-bind-raw-binohash-indices).
+profile does not establish ECDSA validity, index
+canonicality, relay policy, or consensus validity. The generator checks
+`0 <= index < n-i` before selecting from the shrinking pool; this bounds the
+numeric index but does not require a canonical Script-number encoding.
+After multisig, `2(n-t)` unselected pool items remain beneath the terminal
+Boolean, so a caller requiring `CLEANSTACK` must remove them as part of its
+composition. See [NR-110](../../knowledge/negative-results/index.md#nr-110-clamped-hors-openings-do-not-bind-raw-binohash-indices)
+for the separate raw-index binding issue.
 
 ## Reproduce
 

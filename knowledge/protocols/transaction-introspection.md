@@ -80,17 +80,20 @@ signatures after the loop. Round `i` also offsets the signature roll by the
 name a different signature subset. The selected public keys are reversed before
 the puzzle key is pushed so their CHECKMULTISIG order matches the selected
 signatures while retaining Appendix B.2's reverse caller pushes. At
-`n=120,t=8` the corrected fragment is 3,993 bytes
-with 115 static non-push opcodes and a conditional 124-opcode Core count if its
+`n=120,t=8` the corrected fragment is 4,017 bytes
+with 131 static non-push opcodes and a conditional 140-opcode Core count if its
 nine-key `OP_CHECKMULTISIG` executes.
 Appendix B.2 requires 25 legacy caller items at `t=8`, including 16
 auxiliary pubkey/preimage hints. The strict diagnostic supplies all 25 and
-measures a 267-item combined peak with distinct matching openings, but replaces
+measures a 268-item combined peak with distinct matching openings, but replaces
 the disabled tapscript `OP_CHECKMULTISIG` with clean-stack drops. The diagnostic
 is a separate policy-compiled instantiation with equal byte/opcode counts to
 the static placeholder script but different literal hash bytes. Nonzero-selector
 regressions check the pre-multisig signature subset. Its signatures remain
-placeholders. A separate [pinned Core fixture](../../tests/data/binohash-appendix-b-legacy-order-v30.3.json)
+placeholders. Numeric selectors are checked against the shrinking pool,
+but Script-number encoding remains a separate obligation. After multisig,
+`2(n-t)` unselected pool items remain under the Boolean and require cleanup
+in a `CLEANSTACK` composition. A separate [pinned Core fixture](../../tests/data/binohash-appendix-b-legacy-order-v30.3.json)
 uses real signatures and distinct keys in a funded `n=3,t=2` P2SH spend;
 Core accepts selected A,C and rejects a swapped-key control. Its test-only
 72-byte puzzle-size check does not validate the profiled 55-byte puzzle or

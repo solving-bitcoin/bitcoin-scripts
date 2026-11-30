@@ -90,15 +90,15 @@ below the selected signatures using `2t` alt-stack opcodes, offsets round
 `i`'s final signature roll by the `i` previously selected signatures, and
 reverses the selected key block before adding the puzzle key.
 At `n=120,t=8`, it measures
-<!-- metric:binohash_appendix_b_n120_lock -->3993<!-- /metric:binohash_appendix_b_n120_lock -->
+<!-- metric:binohash_appendix_b_n120_lock -->4017<!-- /metric:binohash_appendix_b_n120_lock -->
 policy-produced bytes and
-<!-- metric:binohash_appendix_b_n120_static_ops -->115<!-- /metric:binohash_appendix_b_n120_static_ops -->
-static non-push opcodes. The conditional Core charge is 124 if
+<!-- metric:binohash_appendix_b_n120_static_ops -->131<!-- /metric:binohash_appendix_b_n120_static_ops -->
+static non-push opcodes. The conditional Core charge is 140 if
 `OP_CHECKMULTISIG` executes. It builds no unlocking
 script or transaction and remains `unclassified` for execution.
 Appendix B.2 requires 25 coexisting legacy script-entry data items at
 `t=8`, including 16 auxiliary pubkey/preimage hints. The strict diagnostic
-supplies all 25 items with distinct matching openings and measures a 267-item combined
+supplies all 25 items with distinct matching openings and measures a 268-item combined
 main-plus-alt-stack peak after replacing only the disabled tapscript
 `OP_CHECKMULTISIG` with clean-stack drops. It is a separate policy-compiled
 instantiation: byte/opcode counts equal the static placeholder script, while

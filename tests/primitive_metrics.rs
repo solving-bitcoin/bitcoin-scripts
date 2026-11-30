@@ -17275,7 +17275,7 @@ fn binohash_appendix_b_resource_metrics_are_current() {
         let n = config["n"].as_u64().unwrap();
         assert_eq!(
             config["strict_diagnostic_combined_stack_peak"],
-            2 * n + 3 * t + 3
+            2 * n + 3 * t + 4
         );
         assert_eq!(
             config["strict_diagnostic_policy_compiled_prefix_bytes_including_multisig"],

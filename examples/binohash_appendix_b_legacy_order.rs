@@ -16,7 +16,10 @@ use bitcoin::{
     secp256k1::{Message, PublicKey, Secp256k1, SecretKey},
     transaction, Amount, OutPoint, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid, Witness,
 };
-use bitcoin_lab::{introspection::binohash::push_data, support::script::ScriptCompilation};
+use bitcoin_lab::{
+    introspection::binohash::push_data,
+    support::{provenance, script::ScriptCompilation},
+};
 use serde_json::{json, Value};
 use std::str::FromStr;
 
@@ -87,6 +90,7 @@ fn tx_record(tx: &Transaction) -> Value {
 }
 
 fn generate(funding_txid: Txid, destination: ScriptBuf) -> Value {
+    let compiler = provenance::compiler().expect("build-embedded compiler provenance");
     let secp = Secp256k1::new();
     let pool_keys = [key(1), key(2), key(3)];
     let puzzle_key = key(4);
@@ -149,6 +153,9 @@ fn generate(funding_txid: Txid, destination: ScriptBuf) -> Value {
     wrong_key_order.input[1].script_sig = script_sig(&swapped_stack, &redeem);
     json!({
         "experiment": "binohash-appendix-b-legacy-distinct-key-order",
+        "compiler": {"name": compiler.name, "version": compiler.version,
+                     "source": compiler.source, "commit": compiler.commit,
+                     "policy": "ScriptCompilation::compile_with_policy"},
         "funding_txid": funding_txid.to_string(),
         "input_value_sat": INPUT_VALUE,
         "fee_sat": FEE,
