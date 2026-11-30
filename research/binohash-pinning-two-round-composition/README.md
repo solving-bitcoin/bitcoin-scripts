@@ -14,10 +14,14 @@ script limit. Default policy rejects it as `bad-txns-nonstandard-inputs`;
 direct block construction establishes only consensus validity.
 
 The selected input is index 1 and the valid transaction has one output. Four
-embedded pool signatures carry `SIGHASH_SINGLE` (`03`), so each exercises the
-historical out-of-range digest. Two 71-byte `SIGHASH_ALL` puzzle signatures
+embedded pool signatures are constructed over the historical out-of-range
+`SIGHASH_SINGLE` (`03`) digest. This one-of-two spend executes and validates
+only the selected signature in each round; the other two remain in inactive
+branches. Two 71-byte `SIGHASH_ALL` puzzle signatures
 select distinct indices `[0,1]`. Four 71-byte signatures use `82`, `02`, `81`,
 and `01`; their checked deterministic size-search attempts are `[1,1,4,1]`.
+The output-value search reduces the final output by three satoshis, so the
+actual fee is 20,003 satoshis.
 The whole script uses `compile_with_policy()`, and both subset rounds sign the
 exact suffix after the last executed `OP_CODESEPARATOR`.
 

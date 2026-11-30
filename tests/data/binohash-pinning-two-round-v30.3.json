@@ -20,7 +20,7 @@
     },
     "easy_script_pubkey_hex": "a914da1745e9b549bd0bfa1a569971c77eba30cd5a4b87",
     "experiment": "binohash-pinning-two-round-composition",
-    "fee_sat": 20000,
+    "fee_sat": 20003,
     "flags_hex": [
       "82",
       "02",

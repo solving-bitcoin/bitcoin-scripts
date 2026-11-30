@@ -4,8 +4,11 @@ One funded bare-legacy spend executes four ordered 71-byte signature checks
 (`82`, `02`, `81`, `01`) and then two one-of-two embedded-signature selections.
 The policy-compiled locking script is 613 bytes. The complete valid spend is
 575 bytes / 2,300 WU, with 2- and 436-byte scriptSigs, zero witness items, and
-zero hint items. All four pool signatures use `SIGHASH_SINGLE` on input index 1
-while the transaction has one output, exercising the out-of-range digest.
+zero hint items. All four embedded pool signatures are constructed over the
+out-of-range `SIGHASH_SINGLE` digest for input index 1 with one output. Core
+executes and validates two selected signatures, one per round; the two
+inactive-branch signatures are not validated by this spend. The final fee is
+20,003 satoshis after the output-value search.
 
 Pinned Bitcoin Core v30.3 accepts the complete spend in a block and rejects a
 flipped selection and all six field mutations. Adding output index 1 makes the

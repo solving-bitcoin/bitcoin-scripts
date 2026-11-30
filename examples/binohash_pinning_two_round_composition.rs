@@ -338,7 +338,8 @@ fn generate(funding: Txid, destination: ScriptBuf) -> Value {
         return json!({
             "experiment": "binohash-pinning-two-round-composition",
             "compiler": {"name": compiler.name, "version": compiler.version, "source": compiler.source, "commit": compiler.commit, "policy": "ScriptCompilation::compile_with_policy"},
-            "funding_txid": funding.to_string(), "input_value_sat": INPUT_VALUE, "fee_sat": FEE,
+            "funding_txid": funding.to_string(), "input_value_sat": INPUT_VALUE,
+            "fee_sat": 2 * INPUT_VALUE - tx.output[0].value.to_sat(),
             "easy_script_pubkey_hex": easy_script.to_bytes().to_lower_hex_string(),
             "locking_script_hex": locking.to_bytes().to_lower_hex_string(), "locking_script_bytes": locking.len(),
             "script_codes_hex": codes.iter().map(|s| s.to_bytes().to_lower_hex_string()).collect::<Vec<_>>(),

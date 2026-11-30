@@ -105,6 +105,11 @@ def report_passed(report):
     try:
         f = report["fixture"]
         valid = f["transactions"]["valid"]
+        controls = {"flip_first", "single_in_range"}
+        mutations = {"version", "selected_sequence", "locktime",
+                     "other_prevout", "output_data", "other_sequence"}
+        fixture_mutations = {m["name"]: m for m in f["mutations"]}
+        rejections = report["rejections"]
         return (
             "infrastructure_error" not in report and report["schema_version"] == 1 and
             report["bitcoin_core"]["commit"] == RELEASE["commit"] and
@@ -117,13 +122,22 @@ def report_passed(report):
             all(sig[-2:] == "03" for sig in f["pool_signatures_hex"]) and
             f["script_entry_data_items"] == 10 and
             f["hint_items"] == 0 and f["witness_items"] == 0 and
+            f["fee_sat"] == 20_003 and
             report["valid_decoded"]["txid"] == valid["txid"] and
             report["valid_policy"].get("allowed") is False and
             report["valid_consensus"]["accepted"] is True and
             report["nonminimal_selector"]["decoded"]["txid"] != valid["txid"] and
             report["nonminimal_selector"]["policy"].get("allowed") is False and
             report["nonminimal_selector"]["consensus"]["accepted"] is True and
-            all(row["consensus"]["accepted"] is False for row in report["rejections"].values())
+            len(f["mutations"]) == len(mutations) and
+            set(fixture_mutations) == mutations and
+            set(rejections) == controls | mutations and
+            all(rejections[name]["decoded"]["txid"] == f["transactions"][name]["txid"]
+                for name in controls) and
+            all(rejections[name]["decoded"]["txid"] == fixture_mutations[name]["transaction"]["txid"] and
+                rejections[name]["changed_modes"] == fixture_mutations[name]["changed_modes"]
+                for name in mutations) and
+            all(row["consensus"]["accepted"] is False for row in rejections.values())
         )
     except (KeyError, IndexError, TypeError, ValueError):
         return False
