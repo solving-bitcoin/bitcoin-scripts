@@ -223,6 +223,61 @@ fn binohash_two_round_core_report_metrics_are_current() {
     ]);
 }
 
+#[test]
+fn binohash_pinning_two_round_core_report_metrics_are_current() {
+    let report: serde_json::Value =
+        serde_json::from_str(include_str!("data/binohash-pinning-two-round-v30.3.json")).unwrap();
+    assert_eq!(report["run_passed"], true);
+    assert_eq!(
+        report["bitcoin_core"]["commit"],
+        "49faec4f87f5cd19c88db01a82e5c68b087c8227"
+    );
+    let fixture = &report["fixture"];
+    assert_eq!(
+        fixture["compiler"]["commit"],
+        bitcoin_lab::support::provenance::compiler().unwrap().commit
+    );
+    assert_eq!(fixture["hint_items"], 0);
+    assert_eq!(fixture["witness_items"], 0);
+    assert_eq!(fixture["script_entry_data_items"], 10);
+    assert_eq!(
+        fixture["pinning_signatures_hex"].as_array().unwrap().len(),
+        4
+    );
+    assert_eq!(
+        fixture["selected_puzzle_signatures_hex"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    assert_eq!(fixture["selected_indices"], serde_json::json!([0, 1]));
+    let valid = &fixture["transactions"]["valid"];
+    let readme = "src/introspection/README.md";
+    check_readme_metrics(vec![
+        Metric {
+            readme,
+            key: "binohash_composed_lock",
+            value: fixture["locking_script_bytes"].as_u64().unwrap() as usize,
+        },
+        Metric {
+            readme,
+            key: "binohash_composed_weight",
+            value: valid["weight"].as_u64().unwrap() as usize,
+        },
+        Metric {
+            readme,
+            key: "binohash_composed_scriptsig",
+            value: valid["input_script_sig_bytes"][1].as_u64().unwrap() as usize,
+        },
+        Metric {
+            readme,
+            key: "binohash_composed_entry_items",
+            value: fixture["script_entry_data_items"].as_u64().unwrap() as usize,
+        },
+    ]);
+}
+
 fn ripemd160_midstate_42x64() -> [u32; 5] {
     let mut engine = bitcoin_ripemd160::HashEngine::default();
     engine.input(&[0x42; 64]);

@@ -71,6 +71,16 @@ rejects selector flips. The selectors are consumed, so this does not yet
 expose an authenticated Script-readable digest or reproduce security-scale
 two-round grinding. Default policy rejects the valid spend.
 
+The [combined fixture](../primitives/binohash-pinning-two-round-composition.md)
+closes the mechanical gap between that result and the earlier four-mode
+fixture: one funded bare-legacy input consumes four ordered pinning signatures
+and then executes both subset rounds. Its ten caller items coexist at script
+entry with zero auxiliary hints. The combined 613-byte program cannot be a
+P2SH redeemScript under the 520-byte element limit, and default policy rejects
+both the canonical and nonminimal-selector bare inputs even though Core mines
+each in separate blocks. This advances composition evidence only; the
+security-scale grind and authenticated Script-readable digest remain open.
+
 The [raw sighash-byte census](../primitives/binohash-sighash-flags.md)
 confirms that 256 byte values can be signed under legacy consensus while
 default relay policy accepts only six canonical values. This is an input to

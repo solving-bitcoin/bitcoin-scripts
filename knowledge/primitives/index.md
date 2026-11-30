@@ -177,6 +177,7 @@ the source. Read a page together with its comparison page and evidence record.
 - [Binohash exact DER-size nonce probe](binohash-der-size-grind.md)
 - [Binohash 2-of-3 subset and Script consumer](binohash-subset-toy.md)
 - [Binohash reduced two-round subset composition](binohash-two-round-subsets.md)
+- [Binohash pinning and two-round composition](binohash-pinning-two-round-composition.md)
 - [Binohash-style indices with exact HORS authentication](binohash-hors-subset-local.md)
 - [Binohash raw sighash-byte census](binohash-sighash-flags.md)
 - [Binohash signed six-mode field matrix](binohash-signed-sighash-matrix.md)

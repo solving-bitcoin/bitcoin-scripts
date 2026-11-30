@@ -53,6 +53,13 @@ signature, while default policy rejects the valid spend under `CONST_SCRIPTCODE`
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | <!-- metric:binohash_two_round_lock -->23<!-- /metric:binohash_two_round_lock --> bytes | <!-- metric:binohash_two_round_redeem -->454<!-- /metric:binohash_two_round_redeem --> bytes | <!-- metric:binohash_two_round_weight -->2976<!-- /metric:binohash_two_round_weight --> WU | <!-- metric:binohash_two_round_easy_sig -->2<!-- /metric:binohash_two_round_easy_sig --> bytes | <!-- metric:binohash_two_round_main_sig -->605<!-- /metric:binohash_two_round_main_sig --> bytes | 0 | 0 |
 
+The composed bare-legacy fixture advances both reduced boundaries by executing
+the four pinning checks and both subset rounds in the same funded input.
+
+| Bare locking script | Complete spend | Selected scriptSig | Caller items at script entry | Auxiliary hint items | Witness items |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| <!-- metric:binohash_composed_lock -->613<!-- /metric:binohash_composed_lock --> bytes | <!-- metric:binohash_composed_weight -->2300<!-- /metric:binohash_composed_weight --> WU | <!-- metric:binohash_composed_scriptsig -->436<!-- /metric:binohash_composed_scriptsig --> bytes | <!-- metric:binohash_composed_entry_items -->10<!-- /metric:binohash_composed_entry_items --> | 0 | 0 |
+
 The [exact-HORS 2-of-3 consumer](../../research/binohash-hors-subset/README.md)
 uses one opening's checked index pair for both HORS authentication and
 `OP_ROLL` selection of three toy numeric tags. All three canonical pairs pass
