@@ -8473,6 +8473,89 @@
       ]
     },
     {
+      "id": "introspection/binohash-two-round-resources",
+      "name": "Binohash corrected two-round resource boundary",
+      "class": "introspection/transaction",
+      "summary": "Measures whole policy-produced two-round Appendix B bytecode with Stage 1 pinning syntax and the cleanup required between rounds.",
+      "status": "experimental",
+      "evidence": "locally-reproduced",
+      "execution": "consensus-incompatible",
+      "as_of": "2026-11-30",
+      "knowledge_page": "knowledge/primitives/binohash-two-round-resources.md",
+      "implementation": "examples/binohash_two_round_resource.rs",
+      "documentation": "research/binohash-two-round-resources/README.md",
+      "tests": [
+        "examples/binohash_two_round_resource.rs",
+        "tests/data/binohash-two-round-resource.json",
+        "tests/primitive_metrics.rs"
+      ],
+      "references": [
+        "binohash-paper",
+        "bitcoin-core-interpreter"
+      ],
+      "techniques": [
+        "stack-routing",
+        "signature-size-constraint"
+      ],
+      "security": "This is a deterministic resource profile with DER-shaped signature placeholders, not a signed legacy spend or pinning proof. The three t=8 corrected whole scripts exceed the 201-opcode legacy consensus limit. The strict diagnostic substitutes legacy signature checks and runs in tapscript context with the stack limit enabled; it proves only the specified stack routing. No grinding, transaction binding or collision-security claim follows.",
+      "stack_contract": "The raw concatenation leaves 2(n-t) unselected hash/signature pool items after round one, hiding round two's caller items. The cleared variant drops those items after round one, then parks the round-two boolean, drops that round's leftovers and restores one terminal boolean. The static locking-script measurement has zero supplied input/hint items. The required t=8 legacy caller has all 54 items coexisting at entry: four Stage 1 signatures, two round puzzle signatures, 16 index data items and 32 auxiliary pubkey/preimage hints. The strict substituted-signature diagnostic supplies all 54 items and measures 292 combined main-plus-alt items at n=120,t=8. This is not a legacy execution peak.",
+      "configurations": [
+        {
+          "id": "n120-t8-corrected-two-round-cleared",
+          "label": "Policy-compiled corrected Appendix B two-round n=120 t=8 with Stage 1 syntax and pool cleanup",
+          "parameters": {
+            "pool_signatures_per_round": 120,
+            "selected_signatures_per_round": 8,
+            "rounds": 2,
+            "stage1_static_non_push_opcodes": 13,
+            "raw_policy_bytes": 8188,
+            "raw_static_non_push_opcodes": 244,
+            "raw_core_charge_if_both_multisig_reached": 262,
+            "raw_stack_composable": false,
+            "cleared_core_charge_if_both_multisig_reached": 488,
+            "static_profile_input_items": 0,
+            "static_profile_hint_items": 0,
+            "required_legacy_entry_items": 54,
+            "required_legacy_stage1_signature_items": 4,
+            "required_legacy_round_puzzle_signature_items": 2,
+            "required_legacy_index_items": 16,
+            "required_legacy_pubkey_hint_items": 16,
+            "required_legacy_preimage_hint_items": 16,
+            "required_legacy_auxiliary_hint_items": 32,
+            "diagnostic_entry_items": 54,
+            "diagnostic_auxiliary_hint_items": 32,
+            "paper_estimated_two_round_bytes": 8028,
+            "paper_reported_two_round_opcode_count": 199
+          },
+          "includes": "fragment-only: whole policy-produced corrected two-round locking script with syntactic Appendix A Stage 1, actual HASH160 preimage commitments, distinct nine-byte DER-shaped embedded signature placeholders, round-one CHECKMULTISIG plus VERIFY, 2(n-t) unselected-pool cleanup after each round, round-two CHECKMULTISIG and terminal boolean restoration; excludes caller scriptSig pushes, unlocking serialization, transaction, actual legacy signature execution, grinding and downstream consumer; separate strict tapscript-context stack-only diagnostic supplies all 54 caller items including 32 hints and substitutes each legacy signature check",
+          "script_bytes": 8414,
+          "witness_bytes": 0,
+          "witness_bytes_max": null,
+          "max_stack_items": 292,
+          "executed_opcodes": null,
+          "static_non_push_opcodes": 470,
+          "validation_weight": null,
+          "setup_script_bytes": null,
+          "per_use_script_bytes": null,
+          "metric_keys": [
+            "binohash_two_round_resource_n120_lock",
+            "binohash_two_round_resource_n120_static_ops"
+          ]
+        }
+      ],
+      "limitations": [
+        "The raw concatenation is structurally non-composable because round-one unselected pools remain above round-two caller items",
+        "The n120 cleared script has 470 static non-push opcodes, already over the 201-opcode consensus limit before conditional multisig pubkey charges",
+        "The n147 and n151 cleared scripts additionally exceed the 10000-byte consensus script limit",
+        "The n10,t5 cleared row is below both measured limits but remains unclassified because its signatures are placeholders",
+        "No legacy CHECKMULTISIG or Stage 1 signature is executed; no complete transaction, scriptSig serialization, relay-policy result or security bound is established",
+        "A different algorithm or stack layout may have different resource costs"
+      ],
+      "open_problems": [
+        "OP-011"
+      ]
+    },
+    {
       "id": "introspection/binohash-hors-subset-local",
       "name": "Binohash-style exact-HORS subset consumer",
       "class": "introspection/transaction",
