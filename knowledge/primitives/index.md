@@ -178,6 +178,7 @@ the source. Read a page together with its comparison page and evidence record.
 - [Binohash 2-of-3 subset and Script consumer](binohash-subset-toy.md)
 - [Binohash reduced two-round subset composition](binohash-two-round-subsets.md)
 - [Binohash reduced two-round selector export](binohash-two-round-digest.md)
+- [Binohash pinning and two-round composition](binohash-pinning-two-round-composition.md)
 - [Binohash-style indices with exact HORS authentication](binohash-hors-subset-local.md)
 - [Binohash Appendix B single-round static resources](binohash-appendix-b-resources.md)
 - [Binohash corrected two-round static resources](binohash-two-round-resources.md)

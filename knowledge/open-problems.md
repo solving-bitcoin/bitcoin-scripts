@@ -599,6 +599,16 @@ fields. **Remaining acceptance criterion:** connect a security-scale two-round
 grind and complete transaction pinning to an authenticated canonical consumer,
 and validate its mutation and serialization boundaries under pinned Core.
 
+A [combined funded fixture](../research/binohash-pinning-two-round-composition/README.md)
+now executes the four-mode low-work pinning stage and both reduced subset
+rounds in one bare-legacy input. This removes the prior uncertainty about
+whether the two toy stages compose mechanically, including their shared
+`OP_CODESEPARATOR` suffix and ten-item entry stack. It does not satisfy OP-011:
+the pools are one-of-two, size checks are cheap, selectors are consumed, and no
+authenticated Script-readable digest reaches a later consumer. Acceptance
+still requires a funded Core fixture at the paper's stated work/security scale
+that exports and consumes the authenticated digest with complete costs.
+
 A [fixed-digest nonce-size probe](../research/binohash-der-size-grind/README.md)
 now finds one 70-byte ECDSA signature after 188 deterministic trials and
 validates its P2SH size check under Core consensus and default policy. A

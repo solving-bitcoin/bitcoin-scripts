@@ -65,6 +65,13 @@ script-entry data items coexist, with zero auxiliary hints and witness items.
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | <!-- metric:binohash_two_round_digest_lock -->23<!-- /metric:binohash_two_round_digest_lock --> bytes | <!-- metric:binohash_two_round_digest_redeem -->503<!-- /metric:binohash_two_round_digest_redeem --> bytes | <!-- metric:binohash_two_round_digest_weight -->3176<!-- /metric:binohash_two_round_digest_weight --> WU | <!-- metric:binohash_two_round_digest_easy_sig -->2<!-- /metric:binohash_two_round_digest_easy_sig --> bytes | <!-- metric:binohash_two_round_digest_main_sig -->655<!-- /metric:binohash_two_round_digest_main_sig --> bytes | <!-- metric:binohash_two_round_digest_static_ops -->43<!-- /metric:binohash_two_round_digest_static_ops --> |
 
+The composed bare-legacy fixture advances both reduced boundaries by executing
+the four pinning checks and both subset rounds in the same funded input.
+
+| Bare locking script | Complete spend | Selected scriptSig | Caller items at script entry | Auxiliary hint items | Witness items |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| <!-- metric:binohash_composed_lock -->613<!-- /metric:binohash_composed_lock --> bytes | <!-- metric:binohash_composed_weight -->2300<!-- /metric:binohash_composed_weight --> WU | <!-- metric:binohash_composed_scriptsig -->436<!-- /metric:binohash_composed_scriptsig --> bytes | <!-- metric:binohash_composed_entry_items -->10<!-- /metric:binohash_composed_entry_items --> | 0 | 0 |
+
 The [exact-HORS 2-of-3 consumer](../../research/binohash-hors-subset/README.md)
 uses one opening's checked index pair for both HORS authentication and
 `OP_ROLL` selection of three toy numeric tags. All three canonical pairs pass

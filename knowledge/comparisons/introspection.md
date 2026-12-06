@@ -17,6 +17,7 @@ default relay acceptance.
 | Binohash 2-of-3 toy subset | `OP_ROLL` chooses two embedded signatures; size filter, selected-index preimage check, and alternate scriptSig push encoding | differentially-validated | consensus-validated | Same signature stack can have distinct valid txids; toy nonce space, public preimages, no pinning/two-round grind; default policy rejects `CONST_SCRIPTCODE` |
 | Binohash reduced two-round subsets | Two separate one-of-two embedded-signature pools and puzzle checks in one funded P2SH spend | differentially-validated | consensus-validated | Low-work 71-byte checks, selectors consumed, no pinning or authenticated digest extraction; default policy rejects `CONST_SCRIPTCODE` |
 | Binohash reduced two-round selector export | Same two one-of-two signed rounds with raw canonical selectors retained for a committed downstream pair predicate | differentially-validated | consensus-validated | Public toy pair and cheap 71-byte checks; no HORS/Lamport authentication, pinning, or security-scale grind; default policy rejects `CONST_SCRIPTCODE` |
+| Binohash pinning plus two rounds | Four ordered low-work pinning checks followed by both one-of-two pools in one funded bare-legacy spend | differentially-validated | consensus-validated | Advances the separate four-mode and two-round fixtures to one input; 613-byte script cannot fit P2SH, default policy rejects the bare input, and no authenticated digest is exported |
 | Binohash exact-HORS subset consumer | One HORS opening supplies both authenticated 2-of-3 indices and `OP_ROLL` tag selection | locally-reproduced | unclassified | Local tapscript toy with numeric tags, not legacy ECDSA or a Core spend |
 | Binohash Appendix B.1 corrected resources | Policy-compiled single-round scripts and strict stack diagnostics at `n=10/120/147/151`; relocate the dummy, offset signature selection, and reverse the selected key block | locally-reproduced | unclassified | Distinct nonzero selector tests bind opened commitments to selected signatures; diagnostics include all 16/25 caller items and 10/16 hints but replace `OP_CHECKMULTISIG`; no full protocol cost |
 | Binohash Appendix B.1 distinct-key legacy order | Funded `n=3,t=2` P2SH spend selects A,C signatures and distinct keys; swapped-key control fails | differentially-validated | consensus-validated | Test-only 72-byte puzzle-size check, not the profiled 55-byte puzzle; default policy rejects `CONST_SCRIPTCODE`; no pinning or two-round protocol |
@@ -58,6 +59,13 @@ redeemScript in nine complete 688–732-WU spends, with zero witness/hint items.
 The CODESEPARATOR fixture has a 23-byte P2SH scriptPubKey, a 229-byte
 redeemScript and two 1,780-WU complete transactions. It also has zero
 witness/hint items and no measured stack peak.
+The composed pinning-plus-two-round fixture has a 613-byte bare locking script,
+a 2,300-WU complete spend, and 2-/436-byte scriptSigs. Its ten caller items
+(two dummies, two puzzle signatures, two selectors, and four pinning
+signatures) coexist at selected-script entry; it has zero auxiliary hints and
+zero witness items. Unlike the earlier rows it establishes execution of both
+reduced stages in one input, but it still does not export an authenticated
+digest or establish a security-scale work factor.
 Full protocol costs remain [OP-011](../open-problems.md#op-011--reproduce-binohash).
 The corrected two-round static profile has no complete-transaction weight or
 legacy signature execution. Its cleared `n=120,t=8` strict tapscript
