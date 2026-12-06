@@ -7,6 +7,9 @@
 #[allow(dead_code)]
 #[path = "binohash_appendix_b_resources.rs"]
 mod appendix_profile;
+#[allow(dead_code)]
+#[path = "support/binohash_appendix_b_compact.rs"]
+mod compact_generator;
 
 use bitcoin::{
     absolute,
@@ -90,6 +93,14 @@ fn tx_record(tx: &Transaction) -> Value {
 }
 
 fn generate(funding_txid: Txid, destination: ScriptBuf) -> Value {
+    generate_with_layout(funding_txid, destination, false)
+}
+
+pub(crate) fn generate_compact(funding_txid: Txid, destination: ScriptBuf) -> Value {
+    generate_with_layout(funding_txid, destination, true)
+}
+
+fn generate_with_layout(funding_txid: Txid, destination: ScriptBuf, compact: bool) -> Value {
     let compiler = provenance::compiler().expect("build-embedded compiler provenance");
     let secp = Secp256k1::new();
     let pool_keys = [key(1), key(2), key(3)];
@@ -115,14 +126,25 @@ fn generate(funding_txid: Txid, destination: ScriptBuf) -> Value {
         .iter()
         .map(|opening| hash160::Hash::hash(opening).to_byte_array().to_vec())
         .collect::<Vec<_>>();
-    let redeem = appendix_profile::locking_script_with_puzzle_size(
-        3,
-        2,
-        &hashes,
-        &signatures,
-        puzzle_pubkey,
-        puzzle_signature.len(),
-    )
+    let redeem = if compact {
+        compact_generator::compact_locking_script(
+            3,
+            2,
+            &hashes,
+            &signatures,
+            puzzle_pubkey,
+            puzzle_signature.len(),
+        )
+    } else {
+        appendix_profile::locking_script_with_puzzle_size(
+            3,
+            2,
+            &hashes,
+            &signatures,
+            puzzle_pubkey,
+            puzzle_signature.len(),
+        )
+    }
     .compile_with_policy();
     assert!(redeem.len() <= 520, "P2SH redeemScript exceeds 520 bytes");
     let easy_redeem = ScriptBuf::from_bytes(vec![0x51]);
@@ -156,6 +178,7 @@ fn generate(funding_txid: Txid, destination: ScriptBuf) -> Value {
         "compiler": {"name": compiler.name, "version": compiler.version,
                      "source": compiler.source, "commit": compiler.commit,
                      "policy": "ScriptCompilation::compile_with_policy"},
+        "routing_layout": if compact { "pre-loop-dummy-adjusted-depths" } else { "post-loop-altstack-dummy" },
         "funding_txid": funding_txid.to_string(),
         "input_value_sat": INPUT_VALUE,
         "fee_sat": FEE,

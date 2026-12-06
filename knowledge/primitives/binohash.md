@@ -35,6 +35,12 @@ transaction-dependent digest that Bitcoin Script can extract and authenticate.
   `n=120,t=8` whole bytecode already exceeds the 201-opcode legacy limit;
   the stack-cleared variant also exceeds it. This is a static negative result
   for that layout, not a signed protocol verdict or general impossibility proof.
+
+  An [Appendix B compact-routing profile](binohash-appendix-b-compact-routing.md)
+  saves 23 static non-push opcodes at `n=120,t=8` against the corrected
+  single-round baseline; a small size-adjusted distinct-key instance passes
+  Core consensus, but the large profile is local and two-round feasibility
+  remains open.
 - **Reported profile:** the paper proposes a two-round nonce extraction design
   with tunable work/collision parameters and a Lamport-signable output.
 - **Execution context:** relies on legacy signature semantics, not the local

@@ -1938,6 +1938,27 @@ their policy-produced byte/opcode counts match, but literal hash bytes differ.
 Those narrower results do not establish the larger legacy configurations or
 the two-round protocol.
 
+## NR-114: Compact Appendix B routing does not settle two-round feasibility
+
+The [compact one-round routing experiment](../../research/binohash-appendix-b-compact-routing/README.md)
+keeps the dummy before selection but adjusts the shifted depths, and pulls
+Appendix B.2's reverse-pushed keys nearest first. At `n=120,t=8` it reduces
+the policy-produced single-round script from 4,017 to 3,989 bytes and static
+non-push opcodes from 131 to 108. Conditional Core multisig charges fall from
+140 to 117. All 24 `n=4,t=3` selector paths match the corrected baseline's
+final stack, while a size-adjusted `n=3,t=2` distinct-key spend passes Core
+consensus and the swapped-key control fails.
+
+This is a useful one-round improvement, but it leaves the paper's complete
+two-round resource question open. `2*117+13=247` is a naive sum of two
+isolated conditional charges and the paper's 13-opcode pinning stage; it
+exceeds the 201-opcode limit but is **not** a compiled composed script or an
+executed Core trace. Cross-round optimization, leftover-pool cleanup, and
+terminal output validation must be measured together. The static large rows
+remain `locally-reproduced`/`unclassified`; the small Core instance is
+`differentially-validated`/`consensus-validated` only for its 72-byte
+test puzzle and default-policy-rejected under `CONST_SCRIPTCODE`.
+
 A separate nine-byte `SIGHASH_SINGLE` anchor validates the constant-digest
 boundary under Core, but that digest commits to no transaction field.
 

@@ -17886,3 +17886,59 @@ fn zeckendorf_decoder_metrics_are_current() {
         );
     }
 }
+
+#[test]
+fn binohash_appendix_b_compact_metrics_are_current() {
+    use bitcoin_lab::support::provenance;
+    let report: serde_json::Value = serde_json::from_str(include_str!(
+        "data/binohash-appendix-b-compact-routing.json"
+    ))
+    .unwrap();
+    assert_eq!(report["experiment"], "binohash-appendix-b-compact-routing");
+    assert_eq!(
+        report["compiler"]["commit"],
+        provenance::compiler().unwrap().commit
+    );
+    assert_eq!(
+        report["available_interpreter"]["commit"],
+        provenance::interpreter().unwrap().commit
+    );
+    for row in report["configurations"].as_array().unwrap() {
+        let n = row["n"].as_u64().unwrap();
+        let t = row["t"].as_u64().unwrap();
+        assert_eq!(row["static_profile_entry_items"], 0);
+        assert_eq!(row["static_profile_hint_items"], 0);
+        assert_eq!(row["required_legacy_entry_items"], 1 + 3 * t);
+        assert_eq!(row["required_legacy_auxiliary_hint_items"], 2 * t);
+        assert_eq!(row["strict_diagnostic_entry_items"], 1 + 3 * t);
+        assert_eq!(row["strict_diagnostic_auxiliary_hint_items"], 2 * t);
+        assert_eq!(
+            row["strict_diagnostic_combined_stack_peak"],
+            2 * n + 3 * t + 5
+        );
+        assert!(row["compact_bytes"].as_u64().unwrap() < row["baseline_bytes"].as_u64().unwrap());
+        assert!(
+            row["compact_non_push_opcodes"].as_u64().unwrap()
+                < row["baseline_non_push_opcodes"].as_u64().unwrap()
+        );
+    }
+    let row = report["configurations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["n"] == 120 && row["t"] == 8)
+        .unwrap();
+    let readme = "src/introspection/README.md";
+    check_readme_metrics(vec![
+        Metric {
+            readme,
+            key: "binohash_appendix_b_compact_n120_lock",
+            value: row["compact_bytes"].as_u64().unwrap() as usize,
+        },
+        Metric {
+            readme,
+            key: "binohash_appendix_b_compact_n120_static_ops",
+            value: row["compact_non_push_opcodes"].as_u64().unwrap() as usize,
+        },
+    ]);
+}

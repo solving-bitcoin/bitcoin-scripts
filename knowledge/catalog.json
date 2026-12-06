@@ -8002,7 +8002,9 @@
           "validation_weight": null,
           "setup_script_bytes": null,
           "per_use_script_bytes": null,
-          "metric_keys": ["binohash_der_lock"],
+          "metric_keys": [
+            "binohash_der_lock"
+          ],
           "evidence": "differentially-validated",
           "execution": "policy-validated"
         }
@@ -8011,7 +8013,9 @@
         "Low-work single-signature size probe; no subset or two-round protocol",
         "Public test key and seed; no secrecy or collision-security claim"
       ],
-      "open_problems": ["OP-011"]
+      "open_problems": [
+        "OP-011"
+      ]
     },
     {
       "id": "introspection/binohash-two-round-subsets",
@@ -8108,7 +8112,11 @@
         "tools/test_binohash_two_round_digest_regtest.py",
         "tests/data/binohash-two-round-digest-v30.3.json"
       ],
-      "references": ["binohash-paper", "bitcoin-core-interpreter", "rust-bitcoin-0.32.102"],
+      "references": [
+        "binohash-paper",
+        "bitcoin-core-interpreter",
+        "rust-bitcoin-0.32.102"
+      ],
       "techniques": [],
       "security": "Two tiny one-of-two public test pools, cheap 71-byte puzzle checks, and one committed public pair establish an execution boundary, not collision resistance, security-scale pinning, grinding work, or one-time authentication. Canonicality is enforced by raw selector equality after both signatures; duplicate choices across independent rounds are not intrinsically forbidden.",
       "stack_contract": "The P2SH scriptSig supplies seven coexisting legacy data items: one claimed pair value, two multisig dummy items, two puzzle signature operands, and two raw selector items. OP_2DUP and altstack retain exact copies of the selectors; both signature rounds consume the originals, and the terminal predicate validates canonical empty/01 encodings, folds 2*s1+s2, checks HASH160(02), compares the claim, and leaves one truthy stack item with empty altstack. Zero auxiliary hints and zero SegWit witness items.",
@@ -8118,7 +8126,10 @@
           "label": "Two signed one-of-two rounds with a committed ordered selector pair",
           "parameters": {
             "bitcoin_core_commit": "49faec4f87f5cd19c88db01a82e5c68b087c8227",
-            "selected_indices": [0, 1],
+            "selected_indices": [
+              0,
+              1
+            ],
             "exported_pair_numeric": 2,
             "target_puzzle_signature_bytes": 71,
             "redeem_script_bytes": 503,
@@ -8126,7 +8137,10 @@
             "core_opcode_charge_if_both_multisig_execute": 47,
             "complete_transaction_bytes": 794,
             "complete_transaction_weight_wu": 3176,
-            "script_sig_bytes": [2, 655],
+            "script_sig_bytes": [
+              2,
+              655
+            ],
             "legacy_entry_data_items": 7,
             "hint_items": 0,
             "witness_items": 0,
@@ -8141,7 +8155,9 @@
           "validation_weight": null,
           "setup_script_bytes": null,
           "per_use_script_bytes": null,
-          "metric_keys": ["binohash_two_round_digest_lock"],
+          "metric_keys": [
+            "binohash_two_round_digest_lock"
+          ],
           "evidence": "differentially-validated",
           "execution": "consensus-validated"
         }
@@ -8151,7 +8167,9 @@
         "The retained pair is a public toy value; no authenticated HORS/Lamport message or full protocol is reproduced",
         "The exact combined stack peak and executed-opcode count are not instrumented"
       ],
-      "open_problems": ["OP-011"]
+      "open_problems": [
+        "OP-011"
+      ]
     },
     {
       "id": "introspection/binohash-legacy-core",
@@ -37432,6 +37450,85 @@
       "open_problems": [
         "OP-001",
         "OP-002"
+      ]
+    },
+    {
+      "id": "introspection/binohash-appendix-b-compact-routing",
+      "name": "Binohash Appendix B compact one-round routing",
+      "class": "introspection/transaction",
+      "summary": "Moves the Appendix B multisig dummy before selection with corrected depths and selects caller keys nearest first, saving 23 non-push opcodes at n=120,t=8.",
+      "status": "experimental",
+      "evidence": "locally-reproduced",
+      "execution": "unclassified",
+      "as_of": "2026-11-30",
+      "knowledge_page": "knowledge/primitives/binohash-appendix-b-compact-routing.md",
+      "implementation": "examples/support/binohash_appendix_b_compact.rs",
+      "documentation": "research/binohash-appendix-b-compact-routing/README.md",
+      "tests": [
+        "examples/binohash_appendix_b_compact_routing.rs",
+        "examples/binohash_appendix_b_compact_order.rs",
+        "tools/binohash_appendix_b_compact_order_regtest.py",
+        "tools/test_binohash_appendix_b_compact_order_regtest.py",
+        "tests/data/binohash-appendix-b-compact-routing.json",
+        "tests/data/binohash-appendix-b-compact-order-v30.3.json",
+        "tests/primitive_metrics.rs"
+      ],
+      "references": [
+        "binohash-paper",
+        "bitcoin-core-interpreter"
+      ],
+      "techniques": [
+        "stack-routing",
+        "signature-size-constraint"
+      ],
+      "security": "Static rows contain DER-shaped signature and hash placeholders; strict tapscript diagnostics replace CHECKMULTISIG with clean-stack drops. A separate n=3,t=2 funded Core spend checks real distinct signatures and keys with a test-only 72-byte puzzle-size condition, but does not establish the profiled 55-byte puzzle, pinning, two rounds, or collision security.",
+      "stack_contract": "The dummy is pushed above embedded pools before selection but below every selected signature. Each numeric selector must satisfy 0 <= s < n-i before pool routing; canonical Script-number encoding is not enforced. All index, hash, preimage, and signature rolls include the dummy offset. The selected public keys are pulled nearest first from Appendix B.2 reverse caller pushes, matching CHECKMULTISIG signature pop order. The static byte boundary supplies zero caller/hint items. Each strict diagnostic supplies all 1+3t coexisting legacy entry items: one puzzle signature operand, t indices, and 2t auxiliary pubkey/preimage hints. At n=120,t=8 that is 25 items and 16 hints; combined main-plus-alt peak is 269. A successful CHECKMULTISIG leaves 2(n-t) unselected pool items beneath the terminal Boolean, requiring cleanup for CLEANSTACK composition. Terminal CHECKMULTISIG is not executed for static rows.",
+      "configurations": [
+        {
+          "id": "n120-t8-single-round-compact",
+          "label": "Policy-compiled compact Appendix B.1 single-round n=120 t=8",
+          "parameters": {
+            "pool_signatures": 120,
+            "selected_signatures": 8,
+            "rounds": 1,
+            "baseline_script_bytes": 4017,
+            "baseline_static_non_push_opcodes": 131,
+            "core_opcode_charge_if_multisig_reached": 117,
+            "static_profile_input_items": 0,
+            "static_profile_hint_items": 0,
+            "required_legacy_entry_items": 25,
+            "required_legacy_puzzle_signature_items": 1,
+            "required_legacy_index_items": 8,
+            "required_legacy_pubkey_hint_items": 8,
+            "required_legacy_preimage_hint_items": 8,
+            "required_legacy_auxiliary_hint_items": 16,
+            "strict_diagnostic_entry_items": 25,
+            "strict_diagnostic_auxiliary_hint_items": 16
+          },
+          "includes": "fragment-only: one policy-produced compact Appendix B.1 locking script including embedded placeholder signature/hash pools, numeric selector range checks, corrected dummy/selector/key routing, 55-byte puzzle size predicate and terminal CHECKMULTISIG; excludes caller pushes, unlocking serialization, pinning, second round and transaction; separate strict tapscript diagnostic supplies all 25 legacy caller items including 16 auxiliary hints with distinct matching openings, replaces CHECKMULTISIG with clean-stack drops and measures a 269-item combined peak; n=3,t=2 size-adjusted Core fixture is separate",
+          "script_bytes": 3989,
+          "witness_bytes": null,
+          "witness_bytes_max": null,
+          "max_stack_items": 269,
+          "executed_opcodes": null,
+          "static_non_push_opcodes": 108,
+          "validation_weight": null,
+          "setup_script_bytes": null,
+          "per_use_script_bytes": null,
+          "metric_keys": [
+            "binohash_appendix_b_compact_n120_lock",
+            "binohash_appendix_b_compact_n120_static_ops"
+          ]
+        }
+      ],
+      "limitations": [
+        "At n=120,t=8, compact routing saves 28 bytes and 23 static non-push opcodes versus the matched baseline but raises isolated strict peak by one item",
+        "A naive two-round-plus-pinning sum is 247 conditional Core charges; no exact compiled two-round feasibility or cleanup bound follows from this single-round comparison",
+        "Numeric selector bounds are enforced, but canonical Script-number encoding is not; 2(n-t) residual pool items require cleanup for CLEANSTACK composition",
+        "The size-adjusted n=3,t=2 Core spend is consensus-validated but default-policy-rejected under CONST_SCRIPTCODE; it does not validate the 55-byte puzzle or larger pool rows"
+      ],
+      "open_problems": [
+        "OP-011"
       ]
     }
   ]

@@ -119,6 +119,16 @@ no signed two-round spend or security conclusion follows. A different
 inter-round algorithm is required before the full protocol can be classified
 as executable.
 
+The [compact routing variant](../primitives/binohash-appendix-b-compact-routing.md)
+retains Appendix B.2's caller push order while adjusting the printed
+pre-loop dummy offsets and pulling selected keys nearest first. At
+`n=120,t=8`, its isolated one-round cost is 3,989 bytes, 108 static non-push
+opcodes, and a conditional 117-opcode legacy Core charge. Its strict
+tapscript diagnostic peaks at 269 combined items with all 25 caller items
+and 16 auxiliary hints present. A distinct-key size-adjusted `n=3,t=2`
+legacy Core fixture passes; no large-round or two-round consensus claim
+follows.
+
 The [raw sighash-byte census](../primitives/binohash-sighash-flags.md)
 confirms that 256 byte values can be signed under legacy consensus while
 default relay policy accepts only six canonical values. This is an input to
