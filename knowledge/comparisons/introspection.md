@@ -16,6 +16,7 @@ default relay acceptance.
 | Binohash two-choice fixture | Two signed P2SH spends with selected embedded signatures and a wrong-selection control | differentially-validated | consensus-validated | Default policy rejects `CONST_SCRIPTCODE`; no grinding or Script consumer |
 | Binohash 2-of-3 toy subset | `OP_ROLL` chooses two embedded signatures; size filter, selected-index preimage check, and alternate scriptSig push encoding | differentially-validated | consensus-validated | Same signature stack can have distinct valid txids; toy nonce space, public preimages, no pinning/two-round grind; default policy rejects `CONST_SCRIPTCODE` |
 | Binohash reduced two-round subsets | Two separate one-of-two embedded-signature pools and puzzle checks in one funded P2SH spend | differentially-validated | consensus-validated | Low-work 71-byte checks, selectors consumed, no pinning or authenticated digest extraction; default policy rejects `CONST_SCRIPTCODE` |
+| Binohash reduced two-round selector export | Same two one-of-two signed rounds with raw canonical selectors retained for a committed downstream pair predicate | differentially-validated | consensus-validated | Public toy pair and cheap 71-byte checks; no HORS/Lamport authentication, pinning, or security-scale grind; default policy rejects `CONST_SCRIPTCODE` |
 | Binohash exact-HORS subset consumer | One HORS opening supplies both authenticated 2-of-3 indices and `OP_ROLL` tag selection | locally-reproduced | unclassified | Local tapscript toy with numeric tags, not legacy ECDSA or a Core spend |
 | Binohash Appendix B.1 corrected resources | Policy-compiled single-round scripts and strict stack diagnostics at `n=10/120/147/151`; relocate the dummy, offset signature selection, and reverse the selected key block | locally-reproduced | unclassified | Distinct nonzero selector tests bind opened commitments to selected signatures; diagnostics include all 16/25 caller items and 10/16 hints but replace `OP_CHECKMULTISIG`; no full protocol cost |
 | Binohash Appendix B.1 distinct-key legacy order | Funded `n=3,t=2` P2SH spend selects A,C signatures and distinct keys; swapped-key control fails | differentially-validated | consensus-validated | Test-only 72-byte puzzle-size check, not the profiled 55-byte puzzle; default policy rejects `CONST_SCRIPTCODE`; no pinning or two-round protocol |
@@ -31,6 +32,10 @@ of 1,744/1,740 WU; it has zero witness/hint items and no measured stack peak.
 The 2-of-3 toy has a 23-byte P2SH locking scriptPubKey, a 493-byte redeemScript,
 and two 2,908-WU complete spends, also with zero witness/hint items and no measured
 stack peak. The 71-byte size filter is a toy condition, not a work estimate.
+The separate two-round selector export has a 23-byte P2SH scriptPubKey, a
+503-byte redeemScript, and one 3,176-WU complete valid spend. Seven legacy
+script-entry data items coexist, with zero hint and witness items. Its exact
+combined stack peak and executed-opcode count are not instrumented.
 The signed six-mode matrix uses a 23-byte P2SH locking scriptPubKey, a
 35-byte selected redeemScript, and complete spend weights of 1,152–1,156 WU.
 It has zero witness/hint items and no measured stack peak.

@@ -53,6 +53,18 @@ signature, while default policy rejects the valid spend under `CONST_SCRIPTCODE`
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | <!-- metric:binohash_two_round_lock -->23<!-- /metric:binohash_two_round_lock --> bytes | <!-- metric:binohash_two_round_redeem -->454<!-- /metric:binohash_two_round_redeem --> bytes | <!-- metric:binohash_two_round_weight -->2976<!-- /metric:binohash_two_round_weight --> WU | <!-- metric:binohash_two_round_easy_sig -->2<!-- /metric:binohash_two_round_easy_sig --> bytes | <!-- metric:binohash_two_round_main_sig -->605<!-- /metric:binohash_two_round_main_sig --> bytes | 0 | 0 |
 
+The separate [two-round digest export](../../research/binohash-two-round-digest/README.md)
+preserves the original two raw selectors through both signature checks,
+requires canonical encoding, and consumes their ordered value in a committed
+terminal predicate. The funded valid pair `[0,1]` passes Core consensus;
+wrong claims and noncanonical aliases fail after both signature checks.
+Default policy rejects this spend under `CONST_SCRIPTCODE`. Seven legacy
+script-entry data items coexist, with zero auxiliary hints and witness items.
+
+| P2SH scriptPubKey | RedeemScript | Complete spend | Easy scriptSig | Selected scriptSig | Static redeem non-push opcodes |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| <!-- metric:binohash_two_round_digest_lock -->23<!-- /metric:binohash_two_round_digest_lock --> bytes | <!-- metric:binohash_two_round_digest_redeem -->503<!-- /metric:binohash_two_round_digest_redeem --> bytes | <!-- metric:binohash_two_round_digest_weight -->3176<!-- /metric:binohash_two_round_digest_weight --> WU | <!-- metric:binohash_two_round_digest_easy_sig -->2<!-- /metric:binohash_two_round_digest_easy_sig --> bytes | <!-- metric:binohash_two_round_digest_main_sig -->655<!-- /metric:binohash_two_round_digest_main_sig --> bytes | <!-- metric:binohash_two_round_digest_static_ops -->43<!-- /metric:binohash_two_round_digest_static_ops --> |
+
 The [exact-HORS 2-of-3 consumer](../../research/binohash-hors-subset/README.md)
 uses one opening's checked index pair for both HORS authentication and
 `OP_ROLL` selection of three toy numeric tags. All three canonical pairs pass

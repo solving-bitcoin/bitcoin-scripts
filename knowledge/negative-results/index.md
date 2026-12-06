@@ -1866,8 +1866,13 @@ against pinned Core v30.3, but default relay policy rejects them under
 a size filter, and index-selected preimage checking. A six-mode host matrix
 maps field commitments in one template but does not prove transaction pinning
 under Core. None of these proves Binohash's two-round collision resistance,
-meaningful grinding work, Script-readable digest extraction, or downstream
-authentication. Those remain under OP-011.
+meaningful grinding work, a security-scale Script-readable digest, or
+downstream one-time authentication. Those remain under OP-011. A separate
+[reduced selector-export fixture](../primitives/binohash-two-round-digest.md)
+does preserve the exact two raw selector items through both signed rounds and
+consume their ordered value in a committed terminal predicate. It rejects
+numeric aliases that follow the same signature branches, but its public
+one-bit-per-round value does not change the full-protocol conclusion.
 
 A separate raw-byte census confirms that 250 noncanonical legacy sighash flag
 bytes can sign under consensus but fail default `STRICTENC` relay policy. The
