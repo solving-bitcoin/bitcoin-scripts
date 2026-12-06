@@ -237,7 +237,7 @@ mod tests {
             .map(|opening| hash160::Hash::hash(opening).to_byte_array().to_vec())
             .collect::<Vec<_>>();
         let signatures = (0..n).map(|i| vec![0x30, i as u8]).collect::<Vec<_>>();
-        let script = prefix(compact_locking_script(
+        let mut script = prefix(compact_locking_script(
             n,
             t,
             &hashes,
@@ -245,6 +245,17 @@ mod tests {
             vec![0x60; 33],
             55,
         ));
+        // A bare pre-multisig prefix fails CLEANSTACK even for valid inputs.
+        // Append cleanup without recompiling the prefix so only malformed
+        // callers fail the complete diagnostic's success predicate.
+        script.extend(
+            script! {
+                for _ in 0..(2 * n + 5) { OP_DROP }
+                OP_TRUE
+            }
+            .compile_with_policy()
+            .to_bytes(),
+        );
         let valid = vec![
             vec![0x51; 55],
             vec![0x42; 33],
@@ -254,11 +265,7 @@ mod tests {
             vec![1],
             Vec::new(),
         ];
-        assert!(
-            execute_raw_script_with_inputs_strict(script.clone(), valid.clone())
-                .remaining_script
-                .is_empty()
-        );
+        assert!(execute_raw_script_with_inputs_strict(script.clone(), valid.clone()).success);
         let mut bad_opening = valid.clone();
         bad_opening[3] = b"wrong C".to_vec();
         assert!(!execute_raw_script_with_inputs_strict(script.clone(), bad_opening).success);
