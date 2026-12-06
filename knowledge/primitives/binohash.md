@@ -29,6 +29,12 @@ transaction-dependent digest that Bitcoin Script can extract and authenticate.
   A [separate reduced export fixture](binohash-two-round-digest.md) preserves
   the same two raw selector items through both signature checks and consumes
   their canonical ordered value in a committed downstream predicate.
+
+  A [corrected two-round resource profile](binohash-two-round-resources.md)
+  finds that raw Appendix B.1 concatenation is non-composable and its
+  `n=120,t=8` whole bytecode already exceeds the 201-opcode legacy limit;
+  the stack-cleared variant also exceeds it. This is a static negative result
+  for that layout, not a signed protocol verdict or general impossibility proof.
 - **Reported profile:** the paper proposes a two-round nonce extraction design
   with tunable work/collision parameters and a Lamport-signable output.
 - **Execution context:** relies on legacy signature semantics, not the local

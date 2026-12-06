@@ -642,10 +642,19 @@ Core accepts the selected A,C spend in a block and rejects a swapped-key
 control. Default policy rejects the valid spend under `CONST_SCRIPTCODE`.
 This one `n=3,t=2` instance is `differentially-validated` and
 `consensus-validated`; the profiled 55-byte puzzle and larger rows remain
-`unclassified`. The acceptance criterion for
-the remaining resource gap is a complete two-round signed spend with exact
-locking bytes, unlocking serialization, full composed stack peak, Core opcode
-charge and consensus/policy verdicts.
+`unclassified`. A separate [whole-script two-round profile](../research/binohash-two-round-resources/README.md)
+now shows the corrected Appendix B.1 rounds cannot simply be concatenated:
+the first round's `2(n-t)` unselected pool items cover the second caller's
+data. At `n=120,t=8`, raw concatenation is 8,236 bytes/276 static non-push
+opcodes, already past the 201-opcode legacy consensus limit. Clearing both
+rounds' leftovers produces 8,462 bytes/502 static opcodes; at `n=147/151`
+it also exceeds 10,000 bytes. Those specific generated layouts are
+`locally-reproduced` and `consensus-incompatible`; the strict 54-item,
+32-hint stack diagnostic is tapscript-only with signature checks substituted.
+The remaining resource acceptance criterion is a different, stack-composable
+two-round algorithm that fits 201 legacy opcodes and 10,000 bytes at stated
+parameters, followed by a funded signed spend with exact scriptSig
+serialization, composed stack peak and consensus/policy verdicts.
 
 A separate pinned-Core raw sighash-byte census confirms that all 256 byte
 values admit signed legacy P2SH spends, but only six canonical bytes pass

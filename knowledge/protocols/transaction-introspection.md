@@ -108,6 +108,17 @@ Core accepts one funded `[0,1]` pair and rejects wrong claims and raw-encoding
 aliases. The public toy pair is not HORS/Lamport-authenticated, pinned, or
 security-scale ground; default policy still rejects `CONST_SCRIPTCODE`.
 
+The [corrected two-round resource profile](../primitives/binohash-two-round-resources.md)
+composes the Appendix B.1 layout with syntactic Stage 1 checks. Raw
+concatenation leaves each round's unselected pools on the stack, so round 2
+cannot reach its caller inputs. Clearing the pools produces 8,462
+policy-compiled bytes and 502 static non-push opcodes at `n=120,t=8`; the raw
+variant already has 276 static opcodes. Both exceed the legacy consensus
+limit of 201. The strict stack-only diagnostic substitutes signature checks;
+no signed two-round spend or security conclusion follows. A different
+inter-round algorithm is required before the full protocol can be classified
+as executable.
+
 The [raw sighash-byte census](../primitives/binohash-sighash-flags.md)
 confirms that 256 byte values can be signed under legacy consensus while
 default relay policy accepts only six canonical values. This is an input to

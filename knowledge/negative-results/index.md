@@ -23,6 +23,29 @@ covers those boundaries. See [OP-011](../open-problems.md#op-011--reproduce-bino
 the pinned [rust-bitcoin source](https://docs.rs/bitcoin/0.32.102/src/bitcoin/crypto/sighash.rs.html#1015),
 and [Bitcoin Core v30.3's interpreter](https://github.com/bitcoin/bitcoin/blob/49faec4f87f5cd19c88db01a82e5c68b087c8227/src/script/interpreter.cpp).
 
+## NR-112: Corrected Binohash rounds exceed the legacy opcode budget when composed
+
+The [two-round resource report](../../research/binohash-two-round-resources/README.md)
+places two corrected Appendix B.1 rounds and the paper's 13-opcode Stage 1
+syntax in one final policy-produced script. Raw concatenation is
+**structurally non-composable**: `OP_CHECKMULTISIG` leaves `2(n-t)` unselected
+hash/signature pool items above the next round's caller data. A strict
+stack-only `n=3,t=2` diagnostic fails without cleanup and succeeds when the
+leftovers are removed. The diagnostic substitutes signature checks and is not
+a legacy consensus spend.
+
+At `n=120,t=8`, raw concatenation has 8,236 bytes and **276 static non-push
+opcodes**. Clearing both unselected pools yields 8,462 bytes and **502 static
+non-push opcodes**. Both already exceed Bitcoin's 201-opcode legacy consensus
+rule before either `OP_CHECKMULTISIG` adds its public-key charge. The cleared
+`n=147/151` variants also exceed the 10,000-byte script limit (10,222/10,478
+bytes). These generated layouts are `locally-reproduced` and
+`consensus-incompatible` by exact serialized counts against the documented
+consensus rules. This is not a lower bound for every possible Binohash
+algorithm; a different representation of the pool and caller state could
+change the cost. No valid signatures, funded spend, or collision-security
+claim is established. See [OP-011](../open-problems.md#op-011--reproduce-binohash).
+
 ## NR-113: Canonical Zeckendorf validation costs more than matched power-of-two binary
 
 The [canonical Zeckendorf decoder](../primitives/zeckendorf.md) adds

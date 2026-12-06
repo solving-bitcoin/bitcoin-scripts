@@ -20,6 +20,7 @@ default relay acceptance.
 | Binohash exact-HORS subset consumer | One HORS opening supplies both authenticated 2-of-3 indices and `OP_ROLL` tag selection | locally-reproduced | unclassified | Local tapscript toy with numeric tags, not legacy ECDSA or a Core spend |
 | Binohash Appendix B.1 corrected resources | Policy-compiled single-round scripts and strict stack diagnostics at `n=10/120/147/151`; relocate the dummy, offset signature selection, and reverse the selected key block | locally-reproduced | unclassified | Distinct nonzero selector tests bind opened commitments to selected signatures; diagnostics include all 16/25 caller items and 10/16 hints but replace `OP_CHECKMULTISIG`; no full protocol cost |
 | Binohash Appendix B.1 distinct-key legacy order | Funded `n=3,t=2` P2SH spend selects A,C signatures and distinct keys; swapped-key control fails | differentially-validated | consensus-validated | Test-only 72-byte puzzle-size check, not the profiled 55-byte puzzle; default policy rejects `CONST_SCRIPTCODE`; no pinning or two-round protocol |
+| Binohash corrected two-round resources | Whole policy-compiled two-round Appendix B.1 script plus syntactic Stage 1, with and without unselected-pool cleanup | locally-reproduced | consensus-incompatible | At `n=120,t=8`, raw 8,236 bytes/276 static opcodes is non-composable; cleared 8,462 bytes/502 static opcodes exceeds the 201-opcode legacy rule; signatures are placeholders |
 | Binohash raw flag census | 256 disjoint signed P2SH spends plus fixed-template host digests | differentially-validated | consensus-validated | Only six canonical flags pass default policy; no subset grind or security bound |
 | Binohash nine-byte SINGLE anchor | Hardcoded minimal DER signature verifies only under out-of-range `SIGHASH_SINGLE` in a funded P2SH spend | differentially-validated | consensus-validated | The bug digest commits to no transaction fields; default policy rejects `CONST_SCRIPTCODE` |
 | Binohash SINGLE pinning-skip regression | Nine field mutations retain the fixed bug digest and two boundary controls fail in Core | differentially-validated | consensus-validated | Valid spends are policy-rejected under `CONST_SCRIPTCODE`; no full pinning protocol |
@@ -56,6 +57,12 @@ The CODESEPARATOR fixture has a 23-byte P2SH scriptPubKey, a 229-byte
 redeemScript and two 1,780-WU complete transactions. It also has zero
 witness/hint items and no measured stack peak.
 Full protocol costs remain [OP-011](../open-problems.md#op-011--reproduce-binohash).
+The corrected two-round static profile has no complete-transaction weight or
+legacy signature execution. Its cleared `n=120,t=8` strict tapscript
+stack-only diagnostic supplies all 54 caller items including 32 hints and
+measures a 293-item combined peak after substituting the signature checks.
+The `n=147/151` cleared scripts additionally exceed 10,000 bytes. This is a
+negative result for the measured layout, not a general impossibility proof.
 The [8-of-n planning report](../../research/binohash-parameters/README.md)
 separately checks exact subset counts and applies the paper's approximate
 resource formulas. Its modeled hit probabilities depend on independent uniform
