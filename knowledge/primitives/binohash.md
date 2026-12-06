@@ -26,12 +26,32 @@ transaction-dependent digest that Bitcoin Script can extract and authenticate.
   A [reduced two-round fixture](binohash-two-round-subsets.md) executes two
   separate one-of-two signature pools in one funded P2SH spend under Core
   consensus, without exporting authenticated indices.
+  A [separate reduced export fixture](binohash-two-round-digest.md) preserves
+  the same two raw selector items through both signature checks and consumes
+  their canonical ordered value in a committed downstream predicate.
+
+  A [corrected two-round resource profile](binohash-two-round-resources.md)
+  finds that raw Appendix B.1 concatenation is non-composable and its
+  `n=120,t=8` whole bytecode already exceeds the 201-opcode legacy limit;
+  the stack-cleared variant also exceeds it. This is a static negative result
+  for that layout, not a signed protocol verdict or general impossibility proof.
+
+  An [Appendix B compact-routing profile](binohash-appendix-b-compact-routing.md)
+  saves 23 static non-push opcodes at `n=120,t=8` against the corrected
+  single-round baseline; a small size-adjusted distinct-key instance passes
+  Core consensus, but the large profile is local and two-round feasibility
+  remains open.
+
+  A [real compact-pool fixture](binohash-appendix-b-compact-pool.md) executes
+  one corrected 8-of-120 bare-legacy round with 120 distinct nine-byte ECDSA
+  signatures and recovered keys under Core consensus, using a test-only
+  71-byte puzzle-size check.
 - **Reported profile:** the paper proposes a two-round nonce extraction design
   with tunable work/collision parameters and a Lamport-signable output.
 - **Execution context:** relies on legacy signature semantics, not the local
   tapscript-only executor defaults.
 - **Research need:** reproduce security-scale transaction pinning, the full two-round grind,
-  and authenticated Script extraction,
+  and cryptographically authenticated Script extraction,
   catalog its complete costs and mutation boundaries, and model grinding
   economics. The reduced Core fixtures do not establish these properties.
 

@@ -588,6 +588,27 @@ failures, but uses tiny pools and cheap size checks. The selected indices are
 consumed, so no authenticated Script-readable Binohash emerges. The full
 two-round grind, pinning security, and complete protocol costs remain open.
 
+A separate [reduced selector-export fixture](../research/binohash-two-round-digest/README.md)
+copies the *same raw selectors* before those two signature checks and consumes
+their canonical ordered value in a committed downstream Script predicate.
+Pinned Core accepts one funded `[0,1]` instance and rejects wrong claims and
+noncanonical selector aliases after the signatures. This closes only the
+small-scale stack-routing/consumer gap: the output is public and is not
+HORS/Lamport-authenticated, security-scale ground, or pinned to all transaction
+fields. **Remaining acceptance criterion:** connect a security-scale two-round
+grind and complete transaction pinning to an authenticated canonical consumer,
+and validate its mutation and serialization boundaries under pinned Core.
+
+A [combined funded fixture](../research/binohash-pinning-two-round-composition/README.md)
+now executes the four-mode low-work pinning stage and both reduced subset
+rounds in one bare-legacy input. This removes the prior uncertainty about
+whether the two toy stages compose mechanically, including their shared
+`OP_CODESEPARATOR` suffix and ten-item entry stack. It does not satisfy OP-011:
+the pools are one-of-two, size checks are cheap, selectors are consumed, and no
+authenticated Script-readable digest reaches a later consumer. Acceptance
+still requires a funded Core fixture at the paper's stated work/security scale
+that exports and consumes the authenticated digest with complete costs.
+
 A [fixed-digest nonce-size probe](../research/binohash-der-size-grind/README.md)
 now finds one 70-byte ECDSA signature after 188 deterministic trials and
 validates its P2SH size check under Core consensus and default policy. A
@@ -602,6 +623,72 @@ the paper's `n=120` setting has a 17.39% chance of at least one 42-bit puzzle
 hit per round for a fixed transaction. Its size and opcode margins remain
 paper-formula estimates, not measured Script or Core validation. Reproduce the
 full script and actual grind distribution before drawing protocol conclusions.
+
+An [Appendix B.1 static profile](../research/binohash-appendix-b-resources/README.md)
+now measures policy-produced single-round locking scripts after correcting the
+printed listing's misplaced multisig dummy and signature-selector offset:
+4,017 bytes for `n=120,t=8` and a conditional 140-opcode Core charge if its
+multisig executes. The correction parks `t` selected signatures on the alt
+stack, inserts the dummy below them, restores them, and adds the selected-prefix
+length `i` to the retained selector in each round. It also reverses the top
+`t` selected public keys before the puzzle key so the terminal key order
+matches the selected signatures while preserving Appendix B.2's caller order.
+The printed pre-loop placement instead
+shifts the first selector onto a 20-byte hash and cannot reach the intended
+terminal check; relocating only the dummy can authenticate a different subset
+than the signatures forwarded to multisig.
+Appendix B.2 requires 25 legacy entry items per `t=8` round, including 16
+auxiliary pubkey/preimage hints. Strict diagnostics now supply all caller items
+with distinct deterministic matching HASH160 openings and measure combined main-plus-alt-stack peaks
+of 39/268/322/330 for `n=10/120/147/151`. They replace the disabled tapscript
+`OP_CHECKMULTISIG` with clean-stack drops, so they do not execute
+legacy signatures or establish a consensus verdict. The static-profile values
+are deterministic placeholder data. The diagnostic and static policy-produced
+scripts have equal byte/opcode counts at each row but different literal hash
+bytes; a separate distinct-opening nonzero-selector regression checks the
+pre-multisig signature subset. A [pinned Core fixture](../tests/data/binohash-appendix-b-legacy-order-v30.3.json)
+uses a test-only 72-byte puzzle-signature size check and real distinct keys:
+Core accepts the selected A,C spend in a block and rejects a swapped-key
+control. Default policy rejects the valid spend under `CONST_SCRIPTCODE`.
+This one `n=3,t=2` instance is `differentially-validated` and
+`consensus-validated`; the static 55-byte-puzzle rows remain
+`unclassified`. A separate [whole-script two-round profile](../research/binohash-two-round-resources/README.md)
+now shows the corrected Appendix B.1 rounds cannot simply be concatenated:
+the first round's `2(n-t)` unselected pool items cover the second caller's
+data. At `n=120,t=8`, raw concatenation is 8,236 bytes/276 static non-push
+opcodes, already past the 201-opcode legacy consensus limit. Clearing both
+rounds' leftovers produces 8,462 bytes/502 static opcodes; at `n=147/151`
+it also exceeds 10,000 bytes. Those specific generated layouts are
+`locally-reproduced` and `consensus-incompatible`; the strict 54-item,
+32-hint stack diagnostic is tapscript-only with signature checks substituted.
+The remaining resource acceptance criterion is a different, stack-composable
+two-round algorithm that fits 201 legacy opcodes and 10,000 bytes at stated
+parameters, followed by a funded signed spend with exact scriptSig
+serialization, composed stack peak and consensus/policy verdicts.
+
+An [alternate compact routing profile](../research/binohash-appendix-b-compact-routing/README.md)
+keeps the dummy before the loop with corrected depths and pulls the caller's
+keys nearest first. It removes the alt-stack round trip and terminal key
+reversal: at `n=120,t=8`, the final one-round script is 3,989 bytes with 108
+static non-push opcodes and a conditional 117-opcode Core charge. Its strict
+diagnostic includes all 25 caller items/16 hints and peaks at 269 combined
+items. A separate `n=3,t=2` distinct-key Core spend passes consensus with a
+test-only 72-byte puzzle check. The large static rows remain `unclassified`.
+Even `2*117+13=247` from two isolated compact rounds plus the paper's
+pinning count exceeds 201; this is a non-compositional estimate, so the
+complete locking script and leftover-pool cleanup still require measurement.
+
+A further [real compact-pool fixture](../research/binohash-appendix-b-compact-pool/README.md)
+executes one `n=120,t=8` round with 120 distinct nine-byte ECDSA signatures
+and recovered keys in a funded bare-legacy Core spend. Two separately signed
+subsets pass block consensus in alternative blocks with the 71-byte test
+puzzle, while swapped-key, wrong-opening, and unchanged-puzzle alternate-subset controls
+fail; default policy rejects the bare input. The 4,017-byte locking script
+cannot be pushed as a P2SH redeemScript. This does not validate the paper's
+55-byte puzzle, four pinning checks, or two-round security profile. The acceptance criterion for
+the remaining resource gap is a complete two-round signed spend with exact
+locking bytes, unlocking serialization, full composed stack peak, Core opcode
+charge and consensus/policy verdicts.
 
 A separate pinned-Core raw sighash-byte census confirms that all 256 byte
 values admit signed legacy P2SH spends, but only six canonical bytes pass
