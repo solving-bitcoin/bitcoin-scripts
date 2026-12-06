@@ -129,6 +129,15 @@ and 16 auxiliary hints present. A distinct-key size-adjusted `n=3,t=2`
 legacy Core fixture passes; no large-round or two-round consensus claim
 follows.
 
+The [real compact-pool fixture](../primitives/binohash-appendix-b-compact-pool.md)
+then replaces the placeholders with 120 distinct nine-byte ECDSA signatures
+and recovered keys. Two separately signed subsets of a funded bare-legacy
+`n=120,t=8` round pass pinned Core consensus in alternative blocks; swapped-key,
+wrong-opening, and unchanged-puzzle alternate-subset controls fail. Its 71-byte puzzle
+size is test-only, and default policy rejects the bare input. This validates
+one full-size round's compact pool, not the 55-byte puzzle, pinning, or a
+second round.
+
 The [raw sighash-byte census](../primitives/binohash-sighash-flags.md)
 confirms that 256 byte values can be signed under legacy consensus while
 default relay policy accepts only six canonical values. This is an input to

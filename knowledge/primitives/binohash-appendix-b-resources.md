@@ -65,3 +65,9 @@ upper-bound selectors fail in the strict diagnostic. This is numeric range
 validation; alternate Script-number encodings remain an explicit caller
 obligation. The fragment leaves `2(n-t)` unselected pool items beneath its
 terminal Boolean, so a `CLEANSTACK` composition needs cleanup.
+
+A separate [real compact-pool Core fixture](binohash-appendix-b-compact-pool.md)
+instantiates the corrected `n=120,t=8` round with 120 distinct nine-byte
+ECDSA signatures and recovered public keys. It passes consensus with a
+test-only 71-byte puzzle check, while the profiled 55-byte predicate and
+complete two-round protocol remain unclassified.

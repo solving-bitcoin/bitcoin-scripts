@@ -1937,6 +1937,11 @@ diagnostics are separately instantiated from the static placeholder script:
 their policy-produced byte/opcode counts match, but literal hash bytes differ.
 Those narrower results do not establish the larger legacy configurations or
 the two-round protocol.
+The [real 8-of-120 compact-pool spend](../primitives/binohash-appendix-b-compact-pool.md)
+requires a bare legacy output: its 3,993-byte locking script cannot be pushed
+as a P2SH redeemScript under the 520-byte element limit. Core accepts that
+bare spend with a test-only 71-byte puzzle signature, but default policy
+rejects the bare input; this is no default-relay deployment route.
 
 ## NR-114: Compact Appendix B routing does not settle two-round feasibility
 

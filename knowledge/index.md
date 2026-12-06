@@ -52,6 +52,7 @@ python3 tools/kb.py validate
 - [Binohash reduced two-round selector export](primitives/binohash-two-round-digest.md)
 - [Binohash corrected two-round resource boundary](primitives/binohash-two-round-resources.md)
 - [Compact Binohash Appendix B routing](primitives/binohash-appendix-b-compact-routing.md)
+- [Binohash real nine-byte Appendix B pool](primitives/binohash-appendix-b-compact-pool.md)
 - [Nine-byte Binohash SIGHASH_SINGLE anchor](primitives/binohash-single-anchor.md)
 - [Binohash SIGHASH_SINGLE pinning-skip regression](primitives/binohash-single-bug-pinning-skip.md)
 - [Binohash CODESEPARATOR and FindAndDelete comparison](primitives/binohash-codesep-core.md)

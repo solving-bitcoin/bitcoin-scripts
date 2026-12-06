@@ -641,7 +641,7 @@ uses a test-only 72-byte puzzle-signature size check and real distinct keys:
 Core accepts the selected A,C spend in a block and rejects a swapped-key
 control. Default policy rejects the valid spend under `CONST_SCRIPTCODE`.
 This one `n=3,t=2` instance is `differentially-validated` and
-`consensus-validated`; the profiled 55-byte puzzle and larger rows remain
+`consensus-validated`; the static 55-byte-puzzle rows remain
 `unclassified`. A separate [whole-script two-round profile](../research/binohash-two-round-resources/README.md)
 now shows the corrected Appendix B.1 rounds cannot simply be concatenated:
 the first round's `2(n-t)` unselected pool items cover the second caller's
@@ -667,6 +667,18 @@ test-only 72-byte puzzle check. The large static rows remain `unclassified`.
 Even `2*117+13=247` from two isolated compact rounds plus the paper's
 pinning count exceeds 201; this is a non-compositional estimate, so the
 complete locking script and leftover-pool cleanup still require measurement.
+
+A further [real compact-pool fixture](../research/binohash-appendix-b-compact-pool/README.md)
+executes one `n=120,t=8` round with 120 distinct nine-byte ECDSA signatures
+and recovered keys in a funded bare-legacy Core spend. Two separately signed
+subsets pass block consensus in alternative blocks with the 71-byte test
+puzzle, while swapped-key, wrong-opening, and unchanged-puzzle alternate-subset controls
+fail; default policy rejects the bare input. The 4,017-byte locking script
+cannot be pushed as a P2SH redeemScript. This does not validate the paper's
+55-byte puzzle, four pinning checks, or two-round security profile. The acceptance criterion for
+the remaining resource gap is a complete two-round signed spend with exact
+locking bytes, unlocking serialization, full composed stack peak, Core opcode
+charge and consensus/policy verdicts.
 
 A separate pinned-Core raw sighash-byte census confirms that all 256 byte
 values admit signed legacy P2SH spends, but only six canonical bytes pass
